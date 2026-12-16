@@ -4,6 +4,7 @@ Usage: python docs/proposal/build_latex.py
 Markers: [[teks]] -> \\kosong{teks}, {{nilai}} -> \\isian{nilai}, [n] -> \\cite{Key} using the
 `[Key]` annotations in each chapter's "Daftar pustaka" section. Output PDF: docs/latex/proposal-ta.pdf.
 """
+import argparse
 import re
 import shutil
 import subprocess
@@ -11,13 +12,22 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from build_proposal_docx import CHAPTERS, PROPOSAL, ROOT, parse_chapter, references_from  # noqa: E402
+from build_proposal_docx import (  # noqa: E402
+    CHAPTERS,
+    PROPOSAL,
+    ROOT,
+    GanttTable,
+    is_likert_table,
+    parse_chapter,
+    parse_gantt_table,
+    references_from,
+)
 
 LATEX = ROOT / "docs" / "latex"
 BAB = LATEX / "bab"
-TOKEN = re.compile(r"(\*\*.+?\*\*|\[\[.+?\]\]|\{\{.+?\}\}|\$[^$\n]+?\$|`[^`\n]+?`|\*[^*\s][^*]*?\*|\[\d+\])")
+TOKEN = re.compile(r"(\*\*.+?\*\*(?!\*)|\[\[.+?\]\]|\{\{.+?\}\}|\$[^$\n]+?\$|`[^`\n]+?`|\*[^*\s][^*]*?\*|\[\d+\])")
 SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_\allowbreak{}",
-           "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\^{}"}
+           "/": r"/\allowbreak{}", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\^{}"}
 
 
 def escape(text, qstate=None):
@@ -75,50 +85,122 @@ def strip_figure_prefix(caption):
 
 def _weighted_col_specs(headers, rows, usable):
     ncols = len(headers)
+    if is_likert_table(headers):
+        no_w, likert_w = 0.75, 0.65
+        stmt_w = round(usable - no_w - 5 * likert_w, 2)
+        widths = [no_w, stmt_w] + [likert_w] * 5
+        return "|" + "|".join(
+            rf">{{{r'\raggedright' if ci == 1 else r'\centering'}\arraybackslash}}p{{{w:.2f}cm}}"
+            for ci, w in enumerate(widths)
+        ) + "|"
+
     has_no = headers[0].strip().lower() == "no"
-    widths = []
-    if has_no:
-        widths.append(0.75)
-        rem = usable - 0.75
-        start = 1
-    else:
-        rem = usable
-        start = 0
-    weights = []
-    for ci in range(start, ncols):
-        avg = sum(len(r[ci]) for r in rows if ci < len(r)) / max(len(rows), 1)
-        weights.append(max(avg, len(headers[ci])) ** 0.55)
+    widths = [0.75] if has_no else []
+    rem = usable - 0.75 if has_no else usable
+    start = 1 if has_no else 0
+    weights = [
+        max(sum(len(r[ci]) for r in rows if ci < len(r)) / max(len(rows), 1), len(headers[ci]), 8) ** 0.55
+        for ci in range(start, ncols)
+    ]
     wsum = sum(weights) or 1.0
-    for w in weights:
-        widths.append(round(rem * w / wsum, 2))
-    col_specs = []
-    for ci, w in enumerate(widths):
-        align = r"\centering" if (ci == 0 and has_no) else r"\raggedright"
-        col_specs.append(rf">{{{align}\arraybackslash}}p{{{w:.2f}cm}}")
+    col_w = [rem * w / wsum for w in weights]
+    # Lantai 1,20 cm pada tabel non-No mencegah kode seperti BB-01 dan kolom isian kosong menjadi terlalu sempit.
+    if not has_no and 1.20 * len(col_w) <= rem * 0.75:
+        col_w = [max(1.20, w) for w in col_w]
+        scale = rem / sum(col_w)
+        col_w = [w * scale for w in col_w]
+    widths.extend(round(w, 2) for w in col_w)
+    col_specs = [
+        rf">{{{r'\centering' if (ci == 0 and has_no) else r'\raggedright'}\arraybackslash\hspace{{0pt}}}}p{{{w:.2f}cm}}"
+        for ci, w in enumerate(widths)
+    ]
     return "|" + "|".join(col_specs) + "|"
 
 
-def format_table_tex(caption, headers, rows, keys):
+def format_gantt_table_tex(caption, gantt: GanttTable, keys, unnumbered=False):
+    total_weeks = sum(len(weeks) for _, weeks in gantt.months)
+    total_cols = 2 + total_weeks
+    # Cadangan 0,11 cm menjaga lebar total tabel (termasuk tabcolsep dan garis) tetap <= 13,90 cm di dalam textwidth 14 cm.
+    overhead = 2 * total_cols * 0.053 + (total_cols + 1) * 0.014 + 0.11
+    no_w = 0.60
+    week_w = 0.42
+    keg_w = round(14.0 - overhead - no_w - total_weeks * week_w, 2)
+    spec = (
+        rf"|> {{\centering\arraybackslash}}p{{{no_w:.2f}cm}}"
+        rf"|> {{\raggedright\arraybackslash}}p{{{keg_w:.2f}cm}}|"
+        + "|".join([rf">{{\centering\arraybackslash}}p{{{week_w:.2f}cm}}"] * total_weeks)
+        + "|"
+    ).replace("|> ", "|>")
+
     cap_tex = inline(strip_table_prefix(caption), keys) if caption else ""
+    cap_cmd = r"\caption*" if unnumbered else r"\caption"
+    row1 = (
+        rf"    \cellcolor{{gray!15}} & \cellcolor{{gray!15}} & "
+        rf"\multicolumn{{{total_weeks}}}{{c|}}{{\cellcolor{{gray!15}}\textbf{{\isian{{{escape(gantt.year)}}}}}}} \\ \cline{{3-{total_cols}}}"
+    )
+    month_hdrs = " & ".join(
+        rf"\multicolumn{{{len(weeks)}}}{{c|}}{{\cellcolor{{gray!15}}\textbf{{\isian{{{escape(mname)}}}}}}}"
+        for mname, weeks in gantt.months
+    )
+    row2 = rf"    \cellcolor{{gray!15}} & \cellcolor{{gray!15}} & {month_hdrs} \\ \cline{{3-{total_cols}}}"
+    week_hdrs = " & ".join(rf"\cellcolor{{gray!15}}\textbf{{{escape(wk)}}}" for _, weeks in gantt.months for wk in weeks)
+    # Teks multirow ditempatkan di baris ke-3 dengan span -3 agar tidak tertutup shading colortbl baris atasnya.
+    row3 = (
+        rf"    \cellcolor{{gray!15}}\multirow{{-3}}{{*}}{{\textbf{{No}}}} & "
+        rf"\cellcolor{{gray!15}}\centering\arraybackslash\multirow{{-3}}{{*}}{{\textbf{{Kegiatan}}}} & "
+        rf"{week_hdrs} \\ \hline"
+    )
+
+    out = [r"\begin{table}[htbp]", r"  \centering"]
+    if cap_tex:
+        out.append(rf"  {cap_cmd}{{{cap_tex}}}")
+    out += [
+        r"  {\setstretch{1.1}\fontsize{8}{10}\selectfont",
+        r"  \setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.3}",
+        rf"  \begin{{tabular}}{{{spec}}}",
+        r"    \hline",
+        row1,
+        row2,
+        row3,
+    ]
+    for no_val, keg_val, active_flags in gantt.rows:
+        wk_cells = " & ".join(r"\cellcolor{cyan!45}" if act else "" for act in active_flags)
+        out.append(rf"    {inline(no_val, keys)} & {inline(keg_val, keys)} & {wk_cells} \\ \hline")
+    out += [r"  \end{tabular}}", r"\end{table}", ""]
+    return out
+
+
+def format_table_tex(caption, headers, rows, keys, unnumbered=False):
+    gantt = parse_gantt_table(headers, rows)
+    if gantt is not None:
+        return format_gantt_table_tex(caption, gantt, keys, unnumbered=unnumbered)
+
+    cap_tex = inline(strip_table_prefix(caption), keys) if caption else ""
+    cap_cmd = r"\caption*" if unnumbered else r"\caption"
     ncols = len(headers)
     usable = 14.0 - 2 * ncols * 0.141 - 0.12
+
+    def row_tex(r):
+        return " & ".join(inline(r[ci] if ci < len(r) else "", keys) for ci in range(ncols))
+
     if len(rows) > 4:
-        # Multi-row table (e.g., State of the Art): longtable with repeating headers across pages.
+        # Tabel multibaris memakai longtable agar header berulang di tiap halaman.
         spec = _weighted_col_specs(headers, rows, usable)
         hdr_cells = " & ".join(rf"\centering\arraybackslash\textbf{{{inline(h, keys)}}}" for h in headers)
+        cont_lbl = r"\bfseries (Lanjutan)" if unnumbered else r"\bfseries Tabel \thetable{} (Lanjutan)"
         out = [
             r"{\setstretch{1.15}\fontsize{9}{11}\selectfont",
             r"\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}",
             rf"\begin{{longtable}}{{{spec}}}",
         ]
         if cap_tex:
-            out.append(rf"\caption{{{cap_tex}}}\\")
+            out.append(rf"{cap_cmd}{{{cap_tex}}}\\")
         out += [
             r"\hline",
             rf"\rowcolor{{gray!15}} {hdr_cells} \\",
             r"\hline",
             r"\endfirsthead",
-            rf"\multicolumn{{{ncols}}}{{c}}{{\bfseries Tabel \thetable{{}} (Lanjutan)}}\\[4pt]",
+            rf"\multicolumn{{{ncols}}}{{c}}{{{cont_lbl}}}\\[4pt]",
             r"\hline",
             rf"\rowcolor{{gray!15}} {hdr_cells} \\",
             r"\hline",
@@ -127,21 +209,20 @@ def format_table_tex(caption, headers, rows, keys):
             r"\endfoot",
         ]
         for row in rows:
-            cells = " & ".join(inline(c, keys) for c in row)
-            out.append(rf"{cells} \\ \hline")
+            out.append(rf"{row_tex(row)} \\ \hline")
         out += [r"\end{longtable}}", ""]
         return out
 
     has_no = headers[0].strip().lower() == "no"
     is_compact_matrix = (not has_no) and all(len(c) <= 28 for r in rows for c in r)
     if is_compact_matrix:
-        # Compact matrix table (e.g., ITIL priority matrix): centered tabularx inside table float.
+        # Tabel matriks ringkas memakai tabularx terpusat di dalam float table.
         col_specs = [r">{\bfseries\raggedright\arraybackslash}X"] + [r">{\centering\arraybackslash}X"] * (ncols - 1)
         spec = "|" + "|".join(col_specs) + "|"
         hdr_cells = " & ".join(rf"\multicolumn{{1}}{{|c|}}{{\textbf{{{inline(h, keys)}}}}}" for h in headers)
         out = [r"\begin{table}[htbp]", r"  \centering"]
         if cap_tex:
-            out.append(rf"  \caption{{{cap_tex}}}")
+            out.append(rf"  {cap_cmd}{{{cap_tex}}}")
         out += [
             r"  {\setstretch{1.2}\fontsize{10}{12}\selectfont",
             r"  \renewcommand{\arraystretch}{1.3}",
@@ -151,17 +232,16 @@ def format_table_tex(caption, headers, rows, keys):
             r"    \hline",
         ]
         for row in rows:
-            cells = " & ".join(inline(c, keys) for c in row)
-            out.append(rf"    {cells} \\ \hline")
+            out.append(rf"    {row_tex(row)} \\ \hline")
         out += [r"  \end{tabularx}}", r"\end{table}", ""]
         return out
 
-    # Compact descriptive table (<= 4 rows with prose cells): weighted columns inside table float.
+    # Tabel deskriptif ringkas (<= 4 baris dengan isi kalimat) memakai lebar kolom berbobot.
     spec = _weighted_col_specs(headers, rows, usable)
     hdr_cells = " & ".join(rf"\centering\arraybackslash\textbf{{{inline(h, keys)}}}" for h in headers)
     out = [r"\begin{table}[htbp]", r"  \centering"]
     if cap_tex:
-        out.append(rf"  \caption{{{cap_tex}}}")
+        out.append(rf"  {cap_cmd}{{{cap_tex}}}")
     out += [
         r"  {\setstretch{1.15}\fontsize{9}{11}\selectfont",
         r"  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}",
@@ -171,15 +251,15 @@ def format_table_tex(caption, headers, rows, keys):
         r"    \hline",
     ]
     for row in rows:
-        cells = " & ".join(inline(c, keys) for c in row)
-        out.append(rf"    {cells} \\ \hline")
+        out.append(rf"    {row_tex(row)} \\ \hline")
     out += [r"  \end{tabular}}", r"\end{table}", ""]
     return out
 
 
-def chapter_tex(title, md):
+def _render_blocks_tex(md, *, chapter_title=None, numbered=True):
     keys = {n: key for n, _entry, key in references_from(md) if key}
-    lines, depth = [rf"\chapter{{{title}}}", ""], -1
+    lines = [rf"\chapter{{{chapter_title}}}", ""] if chapter_title is not None else []
+    depth, seen_h2 = -1, False
 
     def close_to(level):
         nonlocal depth
@@ -201,15 +281,22 @@ def chapter_tex(title, md):
         if kind == "break":
             lines.append("")
         elif kind == "h2":
-            lines += [rf"\section{{{inline(block[1], keys)}}}", ""]
+            if not numbered:
+                if seen_h2:
+                    lines += [r"\clearpage", ""]
+                seen_h2 = True
+                lines += [rf"\section*{{{inline(block[1], keys)}}}", ""]
+            else:
+                lines += [rf"\section{{{inline(block[1], keys)}}}", ""]
         elif kind == "h3":
-            lines += [rf"\subsection{{{inline(block[1], keys)}}}", ""]
+            cmd = r"\subsection" if numbered else r"\subsection*"
+            lines += [rf"{cmd}{{{inline(block[1], keys)}}}", ""]
         elif kind == "p":
             lines += [inline(block[1], keys), ""]
         elif kind == "sist":
             lines += [rf"\sistematika{{{escape(block[1])}}}{{{inline(block[2], keys)}}}", ""]
         elif kind == "table":
-            lines += format_table_tex(block[1], block[2], block[3], keys)
+            lines += format_table_tex(block[1], block[2], block[3], keys, unnumbered=not numbered)
         elif kind == "img":
             cap_tex = inline(strip_figure_prefix(block[1]), keys) if block[1] else ""
             path_tex = block[2].replace("\\", "/")
@@ -229,6 +316,14 @@ def chapter_tex(title, md):
     return "\n".join(lines) + "\n"
 
 
+def chapter_tex(title, md):
+    return _render_blocks_tex(md, chapter_title=title, numbered=True)
+
+
+def lampiran_tex(md):
+    return _render_blocks_tex(md, chapter_title=None, numbered=False)
+
+
 def run_step(cmd, label):
     run = subprocess.run(cmd, cwd=LATEX, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if run.returncode != 0:
@@ -238,9 +333,11 @@ def run_step(cmd, label):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Generate docs/latex/bab/*.tex and optionally compile proposal-ta.pdf.")
+    parser.add_argument("--tex-only", action="store_true", help="Hanya bangkitkan berkas .tex tanpa menjalankan xelatex/biber.")
+    args = parser.parse_args()
+
     BAB.mkdir(parents=True, exist_ok=True)
-    build = LATEX / "build"
-    build.mkdir(parents=True, exist_ok=True)
     for i, (title, pattern) in enumerate(CHAPTERS, start=1):
         files = sorted(PROPOSAL.glob(pattern))
         heading = title.upper()
@@ -248,7 +345,21 @@ def main():
             tex = chapter_tex(heading, files[0].read_text(encoding="utf-8"))
         else:
             tex = rf"\chapter{{{heading}}}" + "\n\n" + rf"\kosong{{Bab ini belum disusun. Tulis di docs/proposal/{escape(pattern)}.}}" + "\n"
-        (BAB / f"bab{i}.tex").write_text(tex, encoding="utf-8")
+        (BAB / f"bab{i}.tex").write_text(tex, encoding="utf-8", newline="\n")
+
+    lampiran_md = PROPOSAL / "lampiran.md"
+    if lampiran_md.is_file():
+        ltex = lampiran_tex(lampiran_md.read_text(encoding="utf-8"))
+    else:
+        ltex = r"\kosong{Lampiran belum disusun. Tulis di docs/proposal/lampiran.md.}" + "\n"
+    (BAB / "lampiran.tex").write_text(ltex, encoding="utf-8", newline="\n")
+
+    if args.tex_only:
+        print(f"ok: generated bab1..bab4 and lampiran tex in {BAB}")
+        return
+
+    build = LATEX / "build"
+    build.mkdir(parents=True, exist_ok=True)
     xe = ["xelatex", "-interaction=nonstopmode", "-halt-on-error", "-output-directory=build",
           "-jobname=proposal-ta", "main.tex"]
     run_step(xe, "xelatex pass 1")

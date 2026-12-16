@@ -41,7 +41,7 @@ Manfaat yang diharapkan dari penelitian ini adalah sebagai berikut:
 \begin{enumerate}
   \item Bagi karyawan, laporan cukup disampaikan dengan bahasa sehari-hari melalui Telegram tanpa mengisi formulir, dan perkembangan penanganan diberitahukan melalui aplikasi yang sama.
   \item Bagi \emph{IT support}, setiap laporan tiba dalam bentuk tiket yang sudah memuat kategori, dampak, urgensi, dan level prioritas sehingga petugas tidak perlu menanyakan informasi dasar satu per satu.
-  \item Bagi Kabag/Manager IT, tersedia data riwayat laporan (jumlah, kategori, prioritas, dan waktu penanganan) sebagai dasar evaluasi layanan \emph{IT support}.
+  \item Bagi Kabag/\allowbreak{}Manager IT, tersedia data riwayat laporan (jumlah, kategori, prioritas, dan waktu penanganan) sebagai dasar evaluasi layanan \emph{IT support}.
   \item Bagi pengembangan keilmuan, penelitian ini memberikan hasil pengukuran triase tiket berbasis LLM tanpa data latih pada laporan berbahasa Indonesia informal, termasuk pengaruh pertanyaan klarifikasi terhadap ketepatan triase.
 \end{enumerate}
 
@@ -55,14 +55,14 @@ Batasan ruang lingkup penelitian ini ditetapkan sebagai berikut:
   \begin{enumerate}
     \item Karyawan, sebagai pelapor yang membuat tiket dan memantau statusnya melalui Telegram Bot.
     \item \emph{IT Support}, yang menerima notifikasi di grup Telegram IT, menangani tiket melalui dasbor web, mengoreksi hasil triase bila perlu, dan mengubah status tiket.
-    \item Kabag/Manager IT, yang memantau dasbor dan laporan tiket serta mengelola akun pengguna.
+    \item Kabag/\allowbreak{}Manager IT, yang memantau dasbor dan laporan tiket serta mengelola akun pengguna.
   \end{enumerate}
   \item Kategori laporan dibatasi pada \emph{software}, \emph{hardware}, jaringan, akun, dan \emph{printer}.
   \item LLM menentukan kategori, dampak, dan urgensi dari percakapan. Level prioritas P1 sampai P4 ditentukan sistem dari matriks dampak dan urgensi yang dirinci pada Bab III, bukan langsung oleh LLM.
   \item Sistem mengajukan paling banyak \isian{2} pertanyaan klarifikasi per laporan, lalu menampilkan ringkasan tiket untuk dikonfirmasi pelapor sebelum tiket disimpan.
   \item Model bahasa yang digunakan adalah Gemini melalui Gemini API pada tingkat layanan berbayar. Data percakapan tidak digunakan untuk melatih model, dan data riwayat yang dipakai sebagai data uji dianonimkan terlebih dahulu.
   \item Hal yang tidak termasuk ruang lingkup penelitian ini adalah penjawaban atau penyelesaian masalah secara otomatis berbasis \emph{knowledge base}, tindakan langsung pada perangkat seperti instalasi aplikasi jarak jauh, integrasi WhatsApp, aplikasi \emph{mobile native}, dan manajemen aset TI.
-  \item Sistem menggunakan bahasa Indonesia dan dibangun dengan TanStack Start dan TypeScript, basis data PostgreSQL melalui Drizzle ORM, komponen antarmuka shadcn/ui, Telegram Bot API, dan Gemini API, serta diterapkan menggunakan Coolify pada VPS.
+  \item Sistem menggunakan bahasa Indonesia dan dibangun dengan TanStack Start dan TypeScript, basis data PostgreSQL melalui Drizzle ORM, komponen antarmuka shadcn/\allowbreak{}ui, Telegram Bot API, dan Gemini API, serta diterapkan menggunakan Coolify pada VPS.
   \item Pengujian yang digunakan adalah:
   \begin{enumerate}
     \item \emph{Black box testing} untuk menguji fungsi sistem.

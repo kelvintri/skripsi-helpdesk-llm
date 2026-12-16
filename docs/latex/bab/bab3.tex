@@ -2,7 +2,7 @@
 
 \section{Lokasi dan Waktu Penelitian}
 
-Penelitian dilaksanakan pada unit layanan \emph{IT support} di \emph{head office} PT XYZ, sebuah perusahaan di bidang konstruksi yang memiliki sekitar 1.500 karyawan tersebar di \emph{head office} dan berbagai \emph{site} proyek. Layanan \emph{IT support} dijalankan oleh dua staf di \emph{head office} yang menerima serta menangani laporan gangguan maupun permintaan layanan dari seluruh karyawan, termasuk dukungan teknis ke \emph{site} proyek secara \emph{remote}. Lingkup pengujian sistem di lokasi penelitian melibatkan pelapor dari kalangan karyawan \emph{head office} dan \emph{site} proyek yang mengakses Telegram, dua staf \emph{IT support}, serta Kabag/Manager IT di \emph{head office}.
+Penelitian dilaksanakan pada unit layanan \emph{IT support} di \emph{head office} PT XYZ, sebuah perusahaan di bidang konstruksi yang memiliki sekitar 1.500 karyawan tersebar di \emph{head office} dan berbagai \emph{site} proyek. Layanan \emph{IT support} dijalankan oleh dua staf di \emph{head office} yang menerima serta menangani laporan gangguan maupun permintaan layanan dari seluruh karyawan, termasuk dukungan teknis ke \emph{site} proyek secara \emph{remote}. Lingkup pengujian sistem di lokasi penelitian melibatkan pelapor dari kalangan karyawan \emph{head office} dan \emph{site} proyek yang mengakses Telegram, dua staf \emph{IT support}, serta Kabag/\allowbreak{}Manager IT di \emph{head office}.
 
 Penelitian direncanakan berlangsung selama empat bulan, mulai \isian{Januari 2027} sampai dengan \isian{April 2027}. Rentang waktu tersebut mencakup tahapan pengumpulan data dan analisis kebutuhan, perancangan serta evaluasi \emph{prototype}, pengodean dan penerapan sistem, pengujian fungsional dan uji kesesuaian triase LLM, evaluasi penerimaan serta kegunaan oleh pengguna, hingga penyusunan laporan tugas akhir sebagaimana dirinci pada Bab IV.
 
@@ -10,13 +10,13 @@ Penelitian direncanakan berlangsung selama empat bulan, mulai \isian{Januari 202
 
 Pelaksanaan penelitian memerlukan perangkat keras, perangkat lunak, layanan antarmuka pemrograman, serta bahan data operasional PT XYZ. Perangkat keras mencakup komputer pengembangan untuk penyusunan kode dan analisis data evaluasi, \emph{Virtual Private Server} (VPS) sebagai server produksi aplikasi web, \emph{webhook} HTTPS, dan basis data, serta perangkat pengguna berupa ponsel pintar (\emph{smartphone}) dan komputer guna menguji pelaporan melalui Telegram dan penggunaan dasbor web.
 
-Perangkat lunak inti dibangun menggunakan kerangka kerja web \emph{full-stack} TanStack Start dan bahasa pemrograman TypeScript agar definisi tipe data tiket dan respons model tetap konsisten antara sisi server dan antarmuka \cite{TanStackStartDocs}, \cite{TypeScriptDocs}. Penyimpanan data relasional menggunakan basis data PostgreSQL yang diakses melalui Drizzle ORM \cite{PostgreSQLDocs}, \cite{DrizzleORMDocs}, sedangkan komponen antarmuka dasbor web disusun menggunakan shadcn/ui \cite{ShadcnUIDocs}. Integrasi kanal percakapan karyawan dan notifikasi grup Telegram tim \emph{IT support} memanfaatkan Telegram Bot API berbasis \emph{webhook} HTTPS \cite{TelegramBotAPI}. Modul triase tiket menggunakan Gemini API pada tingkat layanan berbayar (\emph{paid tier}) dengan fitur keluaran terstruktur (\emph{structured outputs}) sehingga data percakapan tidak dipakai untuk melatih ulang model dan respons keluaran selalu terikat pada skema JSON yang valid \cite{GeminiAPIDocs}, \cite{GeminiStructuredOutput}, \cite{GeminiAPITerms}. Penerapan aplikasi, kontainer layanan, dan sertifikat TLS pada VPS dikelola menggunakan Coolify \cite{CoolifyDocs}.
+Perangkat lunak inti dibangun menggunakan kerangka kerja web \emph{full-stack} TanStack Start dan bahasa pemrograman TypeScript agar definisi tipe data tiket dan respons model tetap konsisten antara sisi server dan antarmuka \cite{TanStackStartDocs}, \cite{TypeScriptDocs}. Penyimpanan data relasional menggunakan basis data PostgreSQL yang diakses melalui Drizzle ORM \cite{PostgreSQLDocs}, \cite{DrizzleORMDocs}, sedangkan komponen antarmuka dasbor web disusun menggunakan shadcn/\allowbreak{}ui \cite{ShadcnUIDocs}. Integrasi kanal percakapan karyawan dan notifikasi grup Telegram tim \emph{IT support} memanfaatkan Telegram Bot API berbasis \emph{webhook} HTTPS \cite{TelegramBotAPI}. Modul triase tiket menggunakan Gemini API pada tingkat layanan berbayar (\emph{paid tier}) dengan fitur keluaran terstruktur (\emph{structured outputs}) sehingga data percakapan tidak dipakai untuk melatih ulang model dan respons keluaran selalu terikat pada skema JSON yang valid \cite{GeminiAPIDocs}, \cite{GeminiStructuredOutput}, \cite{GeminiAPITerms}. Penerapan aplikasi, kontainer layanan, dan sertifikat TLS pada VPS dikelola menggunakan Coolify \cite{CoolifyDocs}.
 
 Bahan penelitian terdiri atas dua sumber data operasional PT XYZ serta perangkat instrumen pengujian. Sumber data pertama adalah dokumen \emph{Service List} periode September 2025 sampai dengan Oktober 2026 yang memuat 235 catatan pekerjaan \emph{IT support} (sekitar 75\% berupa permintaan instalasi aplikasi) sebagai rujukan pemetaan jenis layanan. Sumber data kedua adalah \isian{200} laporan riwayat percakapan WhatsApp yang terlebih dahulu melalui proses anonimisasi guna menghapus identitas pribadi, nomor telepon, kata sandi, dan informasi sensitif sebelum dipakai sebagai data uji luring triase LLM. Selain itu, penelitian menggunakan tiket nyata pada masa uji coba Telegram Bot serta lembar pelabelan pakar, skenario \emph{black box testing}, lembar \emph{User Acceptance Testing} (UAT), dan kuesioner \emph{System Usability Scale} (SUS). Ringkasan seluruh alat dan bahan penelitian disajikan pada Tabel 3.1.
 
 {\setstretch{1.15}\fontsize{9}{11}\selectfont
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\centering\arraybackslash}p{0.75cm}|>{\raggedright\arraybackslash}p{2.38cm}|>{\raggedright\arraybackslash}p{3.29cm}|>{\raggedright\arraybackslash}p{6.33cm}|}
+\begin{longtable}{|>{\centering\arraybackslash\hspace{0pt}}p{0.75cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{2.38cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{3.29cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{6.33cm}|}
 \caption{Daftar Alat dan Bahan Penelitian}\\
 \hline
 \rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Kelompok} & \centering\arraybackslash\textbf{Alat atau Bahan} & \centering\arraybackslash\textbf{Fungsi dalam Penelitian} \\
@@ -34,7 +34,7 @@ Bahan penelitian terdiri atas dua sumber data operasional PT XYZ serta perangkat
 3 & Perangkat Keras & Ponsel pintar dan komputer pengguna & Pengujian pelaporan gangguan melalui Telegram Bot dan pengoperasian dasbor web. \\ \hline
 4 & Perangkat Lunak & TanStack Start dan TypeScript & Kerangka kerja \emph{full-stack} bertipe aman untuk layanan \emph{webhook}, modul triase, dan dasbor web. \\ \hline
 5 & Perangkat Lunak & PostgreSQL dan Drizzle ORM & Penyimpanan relasional tiket, sesi percakapan, hasil triase, serta catatan koreksi petugas. \\ \hline
-6 & Perangkat Lunak & shadcn/ui & Penyusunan komponen antarmuka tabel tiket, penyaringan prioritas, dan formulir koreksi. \\ \hline
+6 & Perangkat Lunak & shadcn/\allowbreak{}ui & Penyusunan komponen antarmuka tabel tiket, penyaringan prioritas, dan formulir koreksi. \\ \hline
 7 & Perangkat Lunak & Telegram Bot API & Kanal pelaporan percakapan karyawan, pengiriman klarifikasi, dan notifikasi grup Telegram IT. \\ \hline
 8 & Perangkat Lunak & Gemini API (\emph{paid tier}) & Ekstraksi kategori, dampak, urgensi, dan pertanyaan klarifikasi dalam format JSON terstruktur. \\ \hline
 9 & Perangkat Lunak & Coolify & Pengelolaan penerapan kontainer aplikasi, sertifikat TLS, dan konfigurasi layanan di VPS. \\ \hline
@@ -56,7 +56,7 @@ Observasi dilakukan dengan mengamati secara langsung alur penerimaan, pencatatan
 Wawancara dilaksanakan secara terstruktur dan semiterstruktur dengan pemangku kepentingan layanan \emph{IT support} PT XYZ guna memvalidasi kebutuhan fungsional, kebijakan prioritas, serta batasan operasional sistem. Kegiatan wawancara melibatkan tiga kelompok narasumber:
 
 \begin{enumerate}
-  \item Kabag/Manager IT PT XYZ, guna menggali kebutuhan pemantauan beban kerja unit \emph{IT support}, indikator laporan manajerial (jumlah tiket, distribusi kategori, tingkat prioritas, serta waktu penanganan), kebijakan pengelolaan akun pengguna, dan ketentuan kerahasiaan data internal.
+  \item Kabag/\allowbreak{}Manager IT PT XYZ, guna menggali kebutuhan pemantauan beban kerja unit \emph{IT support}, indikator laporan manajerial (jumlah tiket, distribusi kategori, tingkat prioritas, serta waktu penanganan), kebijakan pengelolaan akun pengguna, dan ketentuan kerahasiaan data internal.
   \item Staf \emph{IT support} PT XYZ (dua staf yang juga berperan sebagai pakar penilai), guna menyepakati definisi operasional lima kategori laporan (\emph{software}, \emph{hardware}, jaringan, akun, dan \emph{printer}), rubrik penilaian dampak dan urgensi pada konteks \emph{head office} dan \emph{site} proyek, pertanyaan klarifikasi minimal yang diperlukan sebelum penanganan, serta kebutuhan fitur koreksi triase pada dasbor web.
   \item Perwakilan karyawan dari \emph{head office} dan \emph{site} proyek, guna mengidentifikasi kendala pelaporan gangguan selama ini, kebiasaan penggunaan Telegram pada aplikasi internal perusahaan, serta ekspektasi kemudahan percakapan pelaporan dan pemantauan status tiket.
 \end{enumerate}
@@ -78,7 +78,7 @@ Tahap analisis kebutuhan merumuskan spesifikasi kebutuhan fungsional dan nonfung
 \begin{enumerate}
   \item Karyawan di \emph{head office} dan \emph{site} proyek memerlukan kanal pelaporan melalui Telegram Bot memakai bahasa Indonesia sehari-hari tanpa mengisi formulir, pertanyaan klarifikasi singkat maksimal \isian{2} kali apabila informasi dampak atau urgensi belum lengkap, ringkasan tiket yang perlu dikonfirmasi sebelum disimpan, serta pemberitahuan pembaruan status penanganan melalui Telegram.
   \item \emph{IT Support} (dua staf di \emph{head office}) memerlukan notifikasi tiket baru beserta level prioritas P1 sampai P4 pada grup Telegram IT, antrean tiket pada dasbor web yang dapat disaring menurut kategori, prioritas, dan status, fitur koreksi hasil triase (kategori, dampak, urgensi, dan prioritas) disertai pencatatan perubahan, serta pembaruan status dan catatan penyelesaian tiket.
-  \item Kabag/Manager IT memerlukan ringkasan statistik layanan pada dasbor web (jumlah laporan, distribusi lima kategori, sebaran prioritas, dan waktu penanganan), rekapitulasi laporan berkala, serta pengelolaan akun dan hak akses pengguna.
+  \item Kabag/\allowbreak{}Manager IT memerlukan ringkasan statistik layanan pada dasbor web (jumlah laporan, distribusi lima kategori, sebaran prioritas, dan waktu penanganan), rekapitulasi laporan berkala, serta pengelolaan akun dan hak akses pengguna.
 \end{enumerate}
 
 Kebutuhan nonfungsional mencakup pembatasan klasifikasi pada lima kategori operasional (\emph{software}, \emph{hardware}, jaringan, akun, dan \emph{printer}), perhitungan prioritas P1 sampai P4 secara deterministik berbasis matriks dampak dan urgensi ITIL \cite{AXELOS2019} di sisi server, validasi skema JSON keluaran terstruktur \cite{GeminiStructuredOutput}, serta pemakaian Gemini API tingkat berbayar (\emph{paid tier}) agar data percakapan tidak digunakan untuk melatih model \cite{GeminiAPITerms}. Pada tahap ini juga ditegaskan batasan di luar ruang lingkup sistem, yakni tidak menyertakan chatbot penjawab otomatis berbasis \emph{knowledge base}, tidak mengeksekusi tindakan otomatis pada perangkat pengguna, dan tidak terintegrasi dengan WhatsApp.
@@ -90,12 +90,12 @@ Tahap pembuatan \emph{prototype} menghasilkan model kerja awal yang dapat ditinj
 \begin{enumerate}
   \item Rancangan alur percakapan Telegram Bot, mencakup simulasi penerimaan pesan berbahasa Indonesia informal, contoh dialog klarifikasi dampak dan urgensi, tampilan ringkasan draf tiket lengkap dengan tombol konfirmasi (\emph{inline keyboard}), serta contoh format notifikasi tiket baru ke grup Telegram IT \cite{TelegramBotAPI}.
   \item Draf \emph{prompt} triase dan skema keluaran terstruktur JSON mencakup instruksi peran sistem, definisi operasional lima kategori, rubrik penilaian dampak dan urgensi PT XYZ, contoh \emph{few-shot} laporan informal, serta rancangan bidang respons terstruktur yang diuji coba pada sebagian sampel laporan riwayat WhatsApp teranonimkan melalui Gemini API \cite{GeminiStructuredOutput}, \cite{Karlovic2026}.
-  \item Rancangan antarmuka (\emph{mockup}) interaktif dasbor web berbasis komponen shadcn/ui beserta rancangan skema tabel basis data, mencakup halaman daftar antrean tiket terurut prioritas, halaman detail tiket dengan riwayat percakapan klarifikasi dan formulir koreksi triase, serta halaman rekapitulasi laporan bagi Kabag/Manager IT \cite{ShadcnUIDocs}.
+  \item Rancangan antarmuka (\emph{mockup}) interaktif dasbor web berbasis komponen shadcn/\allowbreak{}ui beserta rancangan skema tabel basis data, mencakup halaman daftar antrean tiket terurut prioritas, halaman detail tiket dengan riwayat percakapan klarifikasi dan formulir koreksi triase, serta halaman rekapitulasi laporan bagi Kabag/\allowbreak{}Manager IT \cite{ShadcnUIDocs}.
 \end{enumerate}
 
 \subsection{Evaluasi \emph{Prototype}}
 
-Model \emph{prototype} yang telah disusun dipresentasikan dan diujicobakan secara terbatas kepada perwakilan pengguna PT XYZ, terdiri atas dua staf \emph{IT support}, Kabag/Manager IT, serta perwakilan karyawan dari \emph{head office} dan \emph{site} proyek \cite{JAIC2025}, \cite{JSAI2026}. Fokus evaluasi mencakup kejelasan serta kewajaran bahasa pertanyaan klarifikasi bot Telegram, kesesuaian rubrik lima kategori serta skala dampak dan urgensi terhadap kondisi proyek konstruksi, kemudahan staf \emph{IT support} membaca prioritas dan mengoreksi hasil triase di dasbor, serta kelengkapan informasi laporan manajerial.
+Model \emph{prototype} yang telah disusun dipresentasikan dan diujicobakan secara terbatas kepada perwakilan pengguna PT XYZ, terdiri atas dua staf \emph{IT support}, Kabag/\allowbreak{}Manager IT, serta perwakilan karyawan dari \emph{head office} dan \emph{site} proyek \cite{JAIC2025}, \cite{JSAI2026}. Fokus evaluasi mencakup kejelasan serta kewajaran bahasa pertanyaan klarifikasi bot Telegram, kesesuaian rubrik lima kategori serta skala dampak dan urgensi terhadap kondisi proyek konstruksi, kemudahan staf \emph{IT support} membaca prioritas dan mengoreksi hasil triase di dasbor, serta kelengkapan informasi laporan manajerial.
 
 Setiap catatan perbaikan dari pengguna, misalnya istilah aplikasi internal atau perangkat kerja di \emph{site} proyek yang memerlukan penegasan pada \emph{prompt}, redaksi pertanyaan klarifikasi yang terlalu panjang, maupun penyesuaian kolom tampilan tabel antrean tiket, ditindaklanjuti melalui revisi rancangan. Iterasi pembuatan dan evaluasi \emph{prototype} diulang hingga alur percakapan bot, rubrik triase, dan rancangan dasbor disepakati pengguna sebagai dasar pengodean sistem penuh \cite{JAIC2025}.
 
@@ -107,7 +107,7 @@ Rancangan \emph{prototype} yang telah disetujui diimplementasikan menjadi perang
   \item Modul basis data menggunakan PostgreSQL dan Drizzle ORM \cite{PostgreSQLDocs}, \cite{DrizzleORMDocs}, meliputi tabel akun pengguna dan peran, sesi percakapan pelapor di Telegram, entitas tiket beserta stempel waktu siklus hidupnya, rekaman hasil triase pesan pertama maupun pascaklarifikasi, serta riwayat koreksi triase oleh \emph{IT support}.
   \item Modul integrasi Telegram Bot berbasis \emph{webhook} HTTPS \cite{TelegramBotAPI} menangani penerimaan pesan teks pelapor, pengelolaan status percakapan dengan batas maksimal \isian{2} pertanyaan klarifikasi, penyajian ringkasan dan konfirmasi melalui \emph{inline keyboard}, pengiriman notifikasi tiket baru beserta level prioritas ke grup Telegram IT, serta pengiriman notifikasi perubahan status kepada pelapor.
   \item Modul mesin triase berbasis Gemini API (\emph{paid tier}) dengan \emph{structured outputs} \cite{GeminiAPIDocs}, \cite{GeminiStructuredOutput}, \cite{GeminiAPITerms} mencakup pengiriman \emph{prompt} sistem dan riwayat percakapan ke API, validasi \emph{enum} keluaran JSON di sisi server, penanganan kondisi galat atau batas waktu (\emph{timeout}) layanan API, serta perhitungan deterministik level prioritas P1 sampai P4 menggunakan matriks dampak dan urgensi ITIL \cite{AXELOS2019}.
-  \item Modul dasbor web menggunakan komponen shadcn/ui \cite{ShadcnUIDocs}, menyediakan autentikasi berbasis peran, manajemen antrean dan detail tiket, formulir koreksi hasil triase bagi \emph{IT support}, pembaruan status penanganan, serta halaman laporan layanan bagi Kabag/Manager IT.
+  \item Modul dasbor web menggunakan komponen shadcn/\allowbreak{}ui \cite{ShadcnUIDocs}, menyediakan autentikasi berbasis peran, manajemen antrean dan detail tiket, formulir koreksi hasil triase bagi \emph{IT support}, pembaruan status penanganan, serta halaman laporan layanan bagi Kabag/\allowbreak{}Manager IT.
 \end{enumerate}
 
 Seluruh modul aplikasi dan basis data PostgreSQL dikemas dalam kontainer dan diterapkan ke VPS menggunakan Coolify dengan konfigurasi sertifikat TLS aktif agar titik akhir \emph{webhook} HTTPS Telegram beroperasi stabil \cite{CoolifyDocs}, \cite{TelegramBotAPI}.
@@ -123,7 +123,7 @@ Pengujian sistem dilaksanakan setelah seluruh modul selesai dikodekan dan ditera
 
 \subsection{Evaluasi dan Penggunaan Sistem}
 
-Sistem yang lulus tahap pengujian fungsional dan pengujian triase diujicobakan pada lingkungan layanan \emph{IT support} PT XYZ guna menilai penerimaan serta kemudahan penggunaannya. Evaluasi penerimaan pengguna dijalankan melalui \emph{User Acceptance Testing} (UAT) pada skenario operasional pelaporan dan penanganan tiket nyata, sedangkan persepsi kegunaan diukur dengan kuesioner \emph{System Usability Scale} (SUS) kepada \isian{12} responden yang mewakili karyawan \emph{head office} dan \emph{site} proyek, staf \emph{IT support}, serta Kabag/Manager IT \cite{JSAI2026}, \cite{JSAI2026UAT}, \cite{Lewis2018}.
+Sistem yang lulus tahap pengujian fungsional dan pengujian triase diujicobakan pada lingkungan layanan \emph{IT support} PT XYZ guna menilai penerimaan serta kemudahan penggunaannya. Evaluasi penerimaan pengguna dijalankan melalui \emph{User Acceptance Testing} (UAT) pada skenario operasional pelaporan dan penanganan tiket nyata, sedangkan persepsi kegunaan diukur dengan kuesioner \emph{System Usability Scale} (SUS) kepada \isian{12} responden yang mewakili karyawan \emph{head office} dan \emph{site} proyek, staf \emph{IT support}, serta Kabag/\allowbreak{}Manager IT \cite{JSAI2026}, \cite{JSAI2026UAT}, \cite{Lewis2018}.
 
 Hasil evaluasi UAT, skor SUS, serta catatan koreksi triase dari staf \emph{IT support} selama masa uji coba menjadi dasar penyempurnaan akhir sebelum sistem dimanfaatkan secara operasional pada unit layanan \emph{IT support} PT XYZ. Rancangan rinci alur percakapan Telegram Bot, kriteria triase, dan strategi \emph{prompt} diuraikan pada Subbab 3.5, sedangkan protokol pengujian dan evaluasi dijelaskan pada Subbab 3.6.
 
@@ -160,7 +160,7 @@ Tahapan pemrosesan pada Gambar 3.1 berlangsung secara berurutan sebagai berikut:
   \item Apabila informasi dampak dan urgensi telah lengkap atau batas maksimal \isian{2} pertanyaan klarifikasi telah tercapai, server menghentikan putaran klarifikasi dan menghitung level prioritas P1 sampai P4 secara deterministik menggunakan matriks dampak dan urgensi ITIL 4 pada Tabel 2.2 \cite{AXELOS2019}.
   \item Bot menampilkan ringkasan draf tiket yang memuat deskripsi singkat masalah, kategori, dampak, urgensi, dan level prioritas beserta tombol \emph{inline keyboard} konfirmasi kepada pelapor \cite{TelegramBotAPI}. Pelapor dapat menyetujui pembuatan tiket atau menambahkan koreksi keterangan singkat sebelum tiket disahkan.
   \item Setelah pelapor mengonfirmasi ringkasan, server menyimpan tiket bernomor unik ke basis data PostgreSQL melalui Drizzle ORM, termasuk menyimpan jejak hasil triase pesan pertama dan hasil triase akhir untuk kebutuhan evaluasi \cite{PostgreSQLDocs}, \cite{DrizzleORMDocs}.
-  \item Sistem mengirimkan notifikasi tiket baru beserta level prioritas dan ringkasan masalah ke grup Telegram IT \cite{TelegramBotAPI}, sekaligus menampilkan tiket tersebut pada antrean dasbor web berbasis shadcn/ui \cite{ShadcnUIDocs}.
+  \item Sistem mengirimkan notifikasi tiket baru beserta level prioritas dan ringkasan masalah ke grup Telegram IT \cite{TelegramBotAPI}, sekaligus menampilkan tiket tersebut pada antrean dasbor web berbasis shadcn/\allowbreak{}ui \cite{ShadcnUIDocs}.
   \item Staf \emph{IT support} menangani tiket melalui dasbor web, memperbarui status pengerjaan, dan memiliki kewenangan penuh untuk mengoreksi kategori, dampak, atau urgensi apabila hasil triase LLM dinilai kurang tepat \cite{Gu2026}. Setiap perubahan prioritas akibat koreksi dihitung ulang oleh matriks ITIL, dicatat dalam riwayat audit, dan pembaruan status tiket dikirim otomatis kepada pelapor melalui Telegram Bot.
 \end{enumerate}
 
@@ -170,7 +170,7 @@ Pembatasan jumlah kelas klasifikasi menjadi faktor penting pada triase berbasis 
 
 {\setstretch{1.15}\fontsize{9}{11}\selectfont
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.87cm}|>{\raggedright\arraybackslash}p{6.59cm}|>{\raggedright\arraybackslash}p{4.58cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{1.87cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{6.59cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{4.58cm}|}
 \caption{Definisi Operasional Kategori Tiket}\\
 \hline
 \rowcolor{gray!15} \centering\arraybackslash\textbf{Kategori Tiket} & \centering\arraybackslash\textbf{Definisi Operasional} & \centering\arraybackslash\textbf{Contoh Laporan Informal} \\
@@ -194,7 +194,7 @@ Penilaian dampak dan urgensi pada sistem mengacu pada kerangka manajemen insiden
 
 {\setstretch{1.15}\fontsize{9}{11}\selectfont
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.89cm}|>{\raggedright\arraybackslash}p{6.45cm}|>{\raggedright\arraybackslash}p{4.70cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{1.89cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{6.45cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{4.70cm}|}
 \caption{Rubrik Penilaian Dampak dan Urgensi pada Konteks PT XYZ}\\
 \hline
 \rowcolor{gray!15} \centering\arraybackslash\textbf{Dimensi dan Tingkat} & \centering\arraybackslash\textbf{Kriteria Operasional PT XYZ} & \centering\arraybackslash\textbf{Contoh Kasus Lapangan} \\
@@ -232,7 +232,7 @@ Respons dari Gemini API diikat secara ketat menggunakan fitur \emph{structured o
 
 {\setstretch{1.15}\fontsize{9}{11}\selectfont
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{3.69cm}|>{\raggedright\arraybackslash}p{3.26cm}|>{\raggedright\arraybackslash}p{6.08cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{3.69cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{3.26cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{6.08cm}|}
 \caption{Skema JSON Keluaran Terstruktur Gemini API}\\
 \hline
 \rowcolor{gray!15} \centering\arraybackslash\textbf{Bidang JSON dan Tipe Data} & \centering\arraybackslash\textbf{Batasan Nilai Literal} & \centering\arraybackslash\textbf{Fungsi dan Validasi} \\
@@ -270,11 +270,11 @@ Pengujian dan evaluasi dirancang untuk menjawab ketiga rumusan masalah penelitia
 
 \subsection{Pengujian Fungsional (\emph{Black Box Testing})}
 
-Pengujian fungsional menggunakan metode \emph{black box testing} untuk memverifikasi kesesuaian keluaran sistem terhadap spesifikasi kebutuhan tanpa memeriksa struktur kode internal \cite{Ilkom2026}, \cite{JATI2025}, \cite{JAIC2025}. Skenario uji dikelompokkan berdasarkan komponen arsitektur dan tiga hak akses pengguna pada ruang lingkup penelitian, yakni Karyawan (melalui Telegram Bot), \emph{IT Support}, serta Kabag/Manager IT (melalui dasbor web). Rancangan kelompok skenario pengujian \emph{black box} disajikan pada Tabel 3.5.
+Pengujian fungsional menggunakan metode \emph{black box testing} untuk memverifikasi kesesuaian keluaran sistem terhadap spesifikasi kebutuhan tanpa memeriksa struktur kode internal \cite{Ilkom2026}, \cite{JATI2025}, \cite{JAIC2025}. Skenario uji dikelompokkan berdasarkan komponen arsitektur dan tiga hak akses pengguna pada ruang lingkup penelitian, yakni Karyawan (melalui Telegram Bot), \emph{IT Support}, serta Kabag/\allowbreak{}Manager IT (melalui dasbor web). Rancangan kelompok skenario pengujian \emph{black box} disajikan pada Tabel 3.5.
 
 {\setstretch{1.15}\fontsize{9}{11}\selectfont
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\centering\arraybackslash}p{0.75cm}|>{\raggedright\arraybackslash}p{2.80cm}|>{\raggedright\arraybackslash}p{4.60cm}|>{\raggedright\arraybackslash}p{4.61cm}|}
+\begin{longtable}{|>{\centering\arraybackslash\hspace{0pt}}p{0.75cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{2.80cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{4.60cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{4.61cm}|}
 \caption{Rancangan Skenario Pengujian \emph{Black Box}}\\
 \hline
 \rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Modul Sistem dan Hak Akses} & \centering\arraybackslash\textbf{Skenario Pengujian} & \centering\arraybackslash\textbf{Hasil yang Diharapkan} \\
@@ -293,7 +293,7 @@ Pengujian fungsional menggunakan metode \emph{black box testing} untuk memverifi
 4 & Konfirmasi dan Simpan Tiket (Karyawan) & Tampilkan ringkasan draf tiket beserta tombol \emph{inline keyboard}, lalu tekan konfirmasi. & Tiket tersimpan di PostgreSQL, nomor tiket terkirim ke pelapor, dan notifikasi masuk grup IT. \\ \hline
 5 & Pemantauan Status Tiket (Karyawan) & Minta status tiket aktif di Telegram Bot setelah petugas memperbarui status pengerjaan. & Bot menampilkan status terkini dan mengirim pemberitahuan otomatis setiap status berubah. \\ \hline
 6 & Dasbor Penanganan Tiket (\emph{IT Support}) & Masuk dasbor web, saring prioritas, koreksi kategori, dampak, atau urgensi, dan ubah status. & Prioritas terhitung ulang sesuai dengan matriks, koreksi tercatat di audit, dan pelapor dinotifikasi. \\ \hline
-7 & Dasbor Laporan dan Akun (Kabag/Manager IT) & Masuk dasbor web, buka laporan riwayat tiket, lalu tambah atau nonaktifkan akun pengguna. & Laporan tampil sesuai dengan filter periode dan perubahan hak akses berlaku pada autentikasi. \\ \hline
+7 & Dasbor Laporan dan Akun (Kabag/\allowbreak{}Manager IT) & Masuk dasbor web, buka laporan riwayat tiket, lalu tambah atau nonaktifkan akun pengguna. & Laporan tampil sesuai dengan filter periode dan perubahan hak akses berlaku pada autentikasi. \\ \hline
 8 & Otorisasi Hak Akses dan Galat API & Uji akses menu akun memakai akun \emph{IT Support} serta simulasi kegagalan koneksi Gemini API. & Menu akun ditolak dengan pesan otorisasi; galat API ditangani aman dan dicatat sistem. \\ \hline
 \end{longtable}}
 
@@ -335,7 +335,7 @@ Kedua keluaran tersebut dibandingkan terhadap label konsensus kedua pakar \emph{
 
 {\setstretch{1.15}\fontsize{9}{11}\selectfont
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{2.31cm}|>{\raggedright\arraybackslash}p{4.61cm}|>{\raggedright\arraybackslash}p{2.69cm}|>{\raggedright\arraybackslash}p{3.14cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{2.31cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{4.61cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{2.69cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{3.14cm}|}
 \caption{Rancangan Evaluasi Kesesuaian Triase dan Pengaruh Klarifikasi}\\
 \hline
 \rowcolor{gray!15} \centering\arraybackslash\textbf{Tahap Evaluasi} & \centering\arraybackslash\textbf{Data Uji dan Acuan Pembanding} & \centering\arraybackslash\textbf{Variabel Diukur} & \centering\arraybackslash\textbf{Ukuran Statistik} \\
@@ -357,13 +357,13 @@ Uji Klarifikasi (Atribut Ordinal) & Seluruh tiket masa uji coba yang memicu klar
 
 \subsection{Pengujian Penerimaan dan Kegunaan (UAT dan SUS)}
 
-Pengujian penerimaan pengguna (\emph{User Acceptance Testing} atau UAT) dan pengukuran kegunaan (\emph{System Usability Scale} atau SUS) dilaksanakan secara terpadu untuk menilai kelayakan operasional serta kemudahan pemakaian sistem oleh pengguna akhir PT XYZ \cite{JSAI2026UAT}, \cite{JSAI2026}. Pengujian melibatkan \isian{12} responden yang mewakili seluruh kelompok hak akses pada penelitian ini, yaitu perwakilan karyawan dari \emph{head office} dan \emph{site} proyek, dua staf \emph{IT support}, serta satu Kabag/Manager IT.
+Pengujian penerimaan pengguna (\emph{User Acceptance Testing} atau UAT) dan pengukuran kegunaan (\emph{System Usability Scale} atau SUS) dilaksanakan secara terpadu untuk menilai kelayakan operasional serta kemudahan pemakaian sistem oleh pengguna akhir PT XYZ \cite{JSAI2026UAT}, \cite{JSAI2026}. Pengujian melibatkan \isian{12} responden yang mewakili seluruh kelompok hak akses pada penelitian ini, yaitu perwakilan karyawan dari \emph{head office} dan \emph{site} proyek, dua staf \emph{IT support}, serta satu Kabag/\allowbreak{}Manager IT.
 
 Pelaksanaan UAT dilakukan dengan meminta setiap responden menjalankan serangkaian skenario tugas operasional nyata sesuai dengan perannya pada sistem yang telah diterapkan, kemudian mencatat status penerimaan (Diterima, Diterima dengan Catatan, atau Ditolak) beserta komentar perbaikan \cite{JSAI2026UAT}. Rancangan skenario UAT untuk ketiga peran pengguna disajikan pada Tabel 3.7.
 
 {\setstretch{1.15}\fontsize{9}{11}\selectfont
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\centering\arraybackslash}p{0.75cm}|>{\raggedright\arraybackslash}p{2.57cm}|>{\raggedright\arraybackslash}p{5.12cm}|>{\raggedright\arraybackslash}p{4.31cm}|}
+\begin{longtable}{|>{\centering\arraybackslash\hspace{0pt}}p{0.75cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{2.57cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{5.12cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{4.31cm}|}
 \caption{Rancangan Skenario \emph{User Acceptance Testing} (UAT)}\\
 \hline
 \rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Peran Pengguna Sistem} & \centering\arraybackslash\textbf{Skenario Tugas Operasional} & \centering\arraybackslash\textbf{Indikator Penerimaan} \\
@@ -380,15 +380,15 @@ Pelaksanaan UAT dilakukan dengan meminta setiap responden menjalankan serangkaia
 2 & Karyawan (\emph{Head Office} dan \emph{Site}) & Memeriksa ringkasan draf tiket, menekan tombol konfirmasi, serta memantau notifikasi perubahan status di Telegram. & Ringkasan sesuai dengan keluhan pelapor dan notifikasi perkembangan status diterima jelas. \\ \hline
 3 & Staf \emph{IT Support} (\emph{Head Office}) & Menerima notifikasi tiket baru pada grup Telegram IT, membuka antrean tiket di dasbor web, serta mengurutkan prioritas P1 sampai P4. & Informasi kategori, dampak, urgensi, dan prioritas membantu penentuan urutan kerja. \\ \hline
 4 & Staf \emph{IT Support} (\emph{Head Office}) & Meninjau alasan singkat triase LLM, mengoreksi label bila kurang sesuai, lalu memperbarui status tiket hingga selesai. & Koreksi dan pembaruan status berjalan lancar tanpa menghambat penanganan harian. \\ \hline
-5 & Kabag/Manager IT (Pimpinan Unit) & Membuka ringkasan dasbor serta laporan riwayat tiket berdasarkan periode, kategori, prioritas, dan waktu penanganan. & Laporan menyajikan data relevan sebagai dasar evaluasi beban kerja layanan \emph{IT support}. \\ \hline
-6 & Kabag/Manager IT (Pimpinan Unit) & Menambahkan, memperbarui, serta mengatur hak akses akun pengguna sistem pada menu manajemen pengguna. & Pengelolaan akun berjalan sesuai dengan kewenangan tanpa ketergantungan pada pengembang. \\ \hline
+5 & Kabag/\allowbreak{}Manager IT (Pimpinan Unit) & Membuka ringkasan dasbor serta laporan riwayat tiket berdasarkan periode, kategori, prioritas, dan waktu penanganan. & Laporan menyajikan data relevan sebagai dasar evaluasi beban kerja layanan \emph{IT support}. \\ \hline
+6 & Kabag/\allowbreak{}Manager IT (Pimpinan Unit) & Menambahkan, memperbarui, serta mengatur hak akses akun pengguna sistem pada menu manajemen pengguna. & Pengelolaan akun berjalan sesuai dengan kewenangan tanpa ketergantungan pada pengembang. \\ \hline
 \end{longtable}}
 
 Segera setelah menyelesaikan skenario UAT, seluruh \isian{12} responden mengisi kuesioner baku SUS yang terdiri atas 10 butir pernyataan dengan pilihan jawaban skala Likert lima tingkat, mulai dari 1 (Sangat Tidak Setuju) hingga 5 (Sangat Setuju) \cite{Lewis2018}, \cite{JTT2026}. Kisi-kisi 10 butir pernyataan kuesioner SUS beserta sifat dan aturan kontribusi skornya dirinci pada Tabel 3.8.
 
 {\setstretch{1.15}\fontsize{9}{11}\selectfont
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\centering\arraybackslash}p{0.75cm}|>{\raggedright\arraybackslash}p{6.57cm}|>{\raggedright\arraybackslash}p{2.48cm}|>{\raggedright\arraybackslash}p{2.95cm}|}
+\begin{longtable}{|>{\centering\arraybackslash\hspace{0pt}}p{0.75cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{6.57cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{2.48cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{2.95cm}|}
 \caption{Kisi-Kisi Pernyataan Kuesioner \emph{System Usability Scale} (SUS)}\\
 \hline
 \rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Pokok Pernyataan Kuesioner SUS} & \centering\arraybackslash\textbf{Sifat Butir} & \centering\arraybackslash\textbf{Kontribusi Skor} \\

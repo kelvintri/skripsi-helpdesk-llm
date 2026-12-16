@@ -1,0 +1,127 @@
+\section*{Lampiran A. Rancangan Kasus Uji \emph{Black Box Testing}}
+
+Rancangan kasus uji \emph{black box testing} berikut menjabarkan delapan kelompok skenario pengujian fungsional pada Tabel 3.5 ke dalam butir pengujian terperinci untuk setiap modul dan hak akses pengguna sistem. Setiap kasus uji dijalankan pada lingkungan penerapan server VPS dan dinyatakan lulus apabila keluaran aktual sesuai dengan hasil yang diharapkan.
+
+{\setstretch{1.15}\fontsize{9}{11}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{1.12cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{1.70cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{3.48cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{3.65cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{1.12cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{1.12cm}|}
+\caption*{Rancangan Kasus Uji \emph{Black Box Testing}}\\
+\hline
+\rowcolor{gray!15} \centering\arraybackslash\textbf{Kode} & \centering\arraybackslash\textbf{Modul dan Hak Akses} & \centering\arraybackslash\textbf{Skenario dan Masukan Uji} & \centering\arraybackslash\textbf{Hasil yang Diharapkan} & \centering\arraybackslash\textbf{Hasil Aktual} & \centering\arraybackslash\textbf{Status} \\
+\hline
+\endfirsthead
+\multicolumn{6}{c}{\bfseries (Lanjutan)}\\[4pt]
+\hline
+\rowcolor{gray!15} \centering\arraybackslash\textbf{Kode} & \centering\arraybackslash\textbf{Modul dan Hak Akses} & \centering\arraybackslash\textbf{Skenario dan Masukan Uji} & \centering\arraybackslash\textbf{Hasil yang Diharapkan} & \centering\arraybackslash\textbf{Hasil Aktual} & \centering\arraybackslash\textbf{Status} \\
+\hline
+\endhead
+\hline
+\endfoot
+BB-01 & Kanal Telegram Bot (Karyawan) & Karyawan mengirim pesan gangguan berbahasa informal melalui Telegram dengan \emph{header} \emph{secret token} \emph{webhook} yang valid. & Server memverifikasi \emph{secret token}, menerima pembaruan pesan, dan membuka sesi percakapan tiket baru pada PostgreSQL. &  &  \\ \hline
+BB-02 & Keamanan \emph{Webhook} Telegram & Permintaan HTTP POST dikirim ke titik akhir \emph{webhook} menggunakan \emph{secret token} yang salah atau kosong. & Server menolak permintaan dengan status otorisasi gagal dan tidak membuat sesi percakapan baru. &  &  \\ \hline
+BB-03 & Mesin Triase LLM (Laporan Lengkap) & Karyawan mengirim pesan gangguan yang sudah memuat gejala, cakupan pengguna terdampak, serta tenggat pekerjaan. & Gemini API mengembalikan tujuh bidang JSON valid, validasi \emph{enum} sisi server lolos, dan alur langsung menuju ringkasan draf tiket tanpa klarifikasi. &  &  \\ \hline
+BB-04 & Mesin Triase dan Alur Klarifikasi & Karyawan mengirim pesan singkat tanpa petunjuk dampak atau urgensi, lalu membalas pertanyaan bot hingga mencapai batas \isian{2} putaran. & Bot mengajukan tepat satu pertanyaan singkat per putaran, menggabungkan riwayat percakapan, dan menghentikan klarifikasi otomatis setelah \isian{2} putaran. &  &  \\ \hline
+BB-05 & Matriks Prioritas Deterministik & Server menerima pasangan nilai dampak dan urgensi hasil ekstraksi LLM pada seluruh kombinasi skala Rendah, Sedang, dan Tinggi. & Fungsi aturan server memetakan level prioritas P1 sampai P4 tepat sesuai dengan matriks dampak dan urgensi ITIL 4 pada Tabel 2.2. &  &  \\ \hline
+BB-06 & Konfirmasi dan Simpan Tiket (Karyawan) & Bot menampilkan ringkasan draf tiket beserta tombol \emph{inline keyboard}, lalu pelapor menekan tombol konfirmasi. & Tiket tersimpan dengan nomor unik pada PostgreSQL beserta jejak triase awal dan akhir, nomor tiket dikirim ke pelapor, dan notifikasi prioritas masuk ke grup Telegram IT. &  &  \\ \hline
+BB-07 & Pemantauan Status Tiket (Karyawan) & Petugas mengubah status tiket pada dasbor web, lalu karyawan memeriksa status tiket aktif melalui Telegram Bot. & Pelapor menerima notifikasi perubahan status otomatis pada Telegram dan perintah cek status menampilkan status penanganan terkini. &  &  \\ \hline
+BB-08 & Antrean Dasbor Tiket (\emph{IT Support}) & Staf \emph{IT support} masuk ke dasbor web dan menerapkan penyaringan berdasarkan kategori, prioritas P1 sampai P4, serta status tiket. & Dasbor menampilkan daftar antrean tiket yang cocok sepenuhnya dengan kombinasi filter dan terurut menurut tingkat prioritas. &  &  \\ \hline
+BB-09 & Koreksi Triase dan Status (\emph{IT Support}) & Staf \emph{IT support} membuka detail tiket, mengoreksi kategori, dampak, atau urgensi, menambahkan catatan penyelesaian, lalu menyimpan perubahan. & Prioritas dihitung ulang otomatis sesuai dengan matriks ITIL, riwayat koreksi tersimpan pada log audit, dan perubahan status dikirim ke pelapor melalui Telegram. &  &  \\ \hline
+BB-10 & Laporan Layanan (Kabag/\allowbreak{}Manager IT) & Kabag/\allowbreak{}Manager IT masuk ke dasbor web, memilih rentang periode laporan, lalu membuka ringkasan statistik dan rekapitulasi tiket. & Dasbor menampilkan jumlah tiket, distribusi lima kategori, sebaran prioritas, dan waktu penanganan sesuai dengan periode terpilih. &  &  \\ \hline
+BB-11 & Manajemen Pengguna (Kabag/\allowbreak{}Manager IT) & Kabag/\allowbreak{}Manager IT menambahkan akun pengguna baru, mengubah peran, serta menonaktifkan akun uji pada menu manajemen pengguna. & Data akun tersimpan pada basis data dan akun yang dinonaktifkan ditolak saat mencoba masuk ke dasbor web. &  &  \\ \hline
+BB-12 & Otorisasi Peran dan Galat API & Akun \emph{IT support} mengakses menu manajemen pengguna; selain itu, koneksi ke Gemini API disimulasikan mengalami galat atau batas waktu habis. & Akses menu manajemen pengguna ditolak dengan pesan otorisasi; galat Gemini API ditangani aman, dicatat pada log sistem, dan dialihkan ke draf manual. &  &  \\ \hline
+\end{longtable}}
+
+\clearpage
+
+\section*{Lampiran B. Lembar Skenario \emph{User Acceptance Testing} (UAT)}
+
+Instrumen \emph{User Acceptance Testing} (UAT) berikut digunakan untuk menilai penerimaan pengguna akhir PT XYZ terhadap fungsionalitas operasional sistem pada lingkungan uji coba. Responden menjalankan skenario sesuai dengan perannya, kemudian menandai status penerimaan pada kolom D (Diterima), DC (Diterima dengan Catatan), atau T (Ditolak) disertai catatan perbaikan bila ada.
+
+\begin{table}[htbp]
+  \centering
+  \caption*{Identitas Responden UAT}
+  {\setstretch{1.15}\fontsize{9}{11}\selectfont
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{|>{\raggedright\arraybackslash\hspace{0pt}}p{6.91cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{6.41cm}|}
+    \hline
+    \rowcolor{gray!15} \centering\arraybackslash\textbf{Bidang Identitas} & \centering\arraybackslash\textbf{Isian Responden} \\
+    \hline
+    Nama atau Inisial Responden &  \\ \hline
+    Peran Pengguna Sistem & Karyawan /\allowbreak{} \emph{IT Support} /\allowbreak{} Kabag atau Manager IT \\ \hline
+    Lokasi atau Unit Kerja & \emph{Head Office} /\allowbreak{} \emph{Site} Proyek \\ \hline
+    Tanggal Pengujian &  \\ \hline
+  \end{tabular}}
+\end{table}
+
+{\setstretch{1.15}\fontsize{9}{11}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\centering\arraybackslash\hspace{0pt}}p{0.75cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{1.86cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{3.78cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{3.19cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{1.37cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{1.24cm}|}
+\caption*{Lembar Penilaian Skenario \emph{User Acceptance Testing} (UAT)}\\
+\hline
+\rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Peran Pengguna} & \centering\arraybackslash\textbf{Skenario Tugas Operasional} & \centering\arraybackslash\textbf{Indikator Penerimaan} & \centering\arraybackslash\textbf{Status (D /\allowbreak{} DC /\allowbreak{} T)} & \centering\arraybackslash\textbf{Catatan Evaluasi} \\
+\hline
+\endfirsthead
+\multicolumn{6}{c}{\bfseries (Lanjutan)}\\[4pt]
+\hline
+\rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Peran Pengguna} & \centering\arraybackslash\textbf{Skenario Tugas Operasional} & \centering\arraybackslash\textbf{Indikator Penerimaan} & \centering\arraybackslash\textbf{Status (D /\allowbreak{} DC /\allowbreak{} T)} & \centering\arraybackslash\textbf{Catatan Evaluasi} \\
+\hline
+\endhead
+\hline
+\endfoot
+1 & Karyawan (\emph{Head Office} dan \emph{Site}) & Menyampaikan laporan gangguan berbahasa sehari-hari melalui Telegram Bot dan menjawab pertanyaan klarifikasi bila muncul. & Pelapor memahami pertanyaan bot dan menyelesaikan pelaporan tanpa formulir terpisah. &  &  \\ \hline
+2 & Karyawan (\emph{Head Office} dan \emph{Site}) & Memeriksa ringkasan draf tiket, menekan tombol konfirmasi \emph{inline keyboard}, serta memantau notifikasi perubahan status pada Telegram. & Ringkasan sesuai dengan keluhan pelapor dan notifikasi perkembangan status diterima dengan jelas. &  &  \\ \hline
+3 & Staf \emph{IT Support} (\emph{Head Office}) & Menerima notifikasi tiket baru pada grup Telegram IT, membuka antrean tiket pada dasbor web, serta mengurutkan prioritas P1 sampai P4. & Informasi kategori, dampak, urgensi, dan prioritas membantu penentuan urutan kerja harian. &  &  \\ \hline
+4 & Staf \emph{IT Support} (\emph{Head Office}) & Meninjau alasan singkat triase LLM, mengoreksi label bila kurang sesuai, lalu memperbarui status tiket hingga selesai. & Koreksi triase dan pembaruan status berjalan lancar tanpa menghambat proses penanganan. &  &  \\ \hline
+5 & Kabag/\allowbreak{}Manager IT (Pimpinan Unit) & Membuka ringkasan dasbor serta laporan riwayat tiket berdasarkan periode, kategori, prioritas, dan waktu penanganan. & Laporan menyajikan data relevan sebagai dasar evaluasi beban kerja layanan \emph{IT support}. &  &  \\ \hline
+6 & Kabag/\allowbreak{}Manager IT (Pimpinan Unit) & Menambahkan, memperbarui, serta mengatur hak akses akun pengguna sistem pada menu manajemen pengguna. & Pengelolaan akun berjalan sesuai dengan kewenangan tanpa ketergantungan pada pengembang. &  &  \\ \hline
+\end{longtable}}
+
+\clearpage
+
+\section*{Lampiran C. Instrumen Kuesioner \emph{System Usability Scale} (SUS)}
+
+Kuesioner \emph{System Usability Scale} (SUS) diisi oleh seluruh \isian{12} responden segera setelah menyelesaikan skenario UAT. Responden memberikan tanda centang pada salah satu angka skala Likert lima tingkat untuk setiap pernyataan, yaitu 1 (Sangat Tidak Setuju), 2 (Tidak Setuju), 3 (Netral), 4 (Setuju), dan 5 (Sangat Setuju).
+
+\begin{table}[htbp]
+  \centering
+  \caption*{Identitas Responden Kuesioner SUS}
+  {\setstretch{1.15}\fontsize{9}{11}\selectfont
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{|>{\raggedright\arraybackslash\hspace{0pt}}p{6.91cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{6.41cm}|}
+    \hline
+    \rowcolor{gray!15} \centering\arraybackslash\textbf{Bidang Identitas} & \centering\arraybackslash\textbf{Isian Responden} \\
+    \hline
+    Nama atau Inisial Responden &  \\ \hline
+    Peran Pengguna Sistem & Karyawan /\allowbreak{} \emph{IT Support} /\allowbreak{} Kabag atau Manager IT \\ \hline
+    Lokasi atau Unit Kerja & \emph{Head Office} /\allowbreak{} \emph{Site} Proyek \\ \hline
+    Tanggal Pengisian &  \\ \hline
+  \end{tabular}}
+\end{table}
+
+{\setstretch{1.15}\fontsize{9}{11}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\centering\arraybackslash}p{0.75cm}|>{\raggedright\arraybackslash}p{7.91cm}|>{\centering\arraybackslash}p{0.65cm}|>{\centering\arraybackslash}p{0.65cm}|>{\centering\arraybackslash}p{0.65cm}|>{\centering\arraybackslash}p{0.65cm}|>{\centering\arraybackslash}p{0.65cm}|}
+\caption*{Kuesioner \emph{System Usability Scale} (SUS)}\\
+\hline
+\rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Pernyataan} & \centering\arraybackslash\textbf{1} & \centering\arraybackslash\textbf{2} & \centering\arraybackslash\textbf{3} & \centering\arraybackslash\textbf{4} & \centering\arraybackslash\textbf{5} \\
+\hline
+\endfirsthead
+\multicolumn{7}{c}{\bfseries (Lanjutan)}\\[4pt]
+\hline
+\rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Pernyataan} & \centering\arraybackslash\textbf{1} & \centering\arraybackslash\textbf{2} & \centering\arraybackslash\textbf{3} & \centering\arraybackslash\textbf{4} & \centering\arraybackslash\textbf{5} \\
+\hline
+\endhead
+\hline
+\endfoot
+1 & Saya berpikir akan sering menggunakan sistem ini dalam pekerjaan sehari-hari. &  &  &  &  &  \\ \hline
+2 & Saya merasa sistem ini terasa rumit secara tidak perlu. &  &  &  &  &  \\ \hline
+3 & Saya merasa sistem ini mudah untuk digunakan. &  &  &  &  &  \\ \hline
+4 & Saya merasa membutuhkan bantuan teknis dari orang lain untuk dapat menggunakan sistem ini. &  &  &  &  &  \\ \hline
+5 & Saya merasa berbagai fungsi yang ada pada sistem ini terintegrasi dengan baik. &  &  &  &  &  \\ \hline
+6 & Saya merasa terdapat terlalu banyak ketidakkonsistenan pada sistem ini. &  &  &  &  &  \\ \hline
+7 & Saya membayangkan sebagian besar orang akan dapat mempelajari cara menggunakan sistem ini dengan sangat cepat. &  &  &  &  &  \\ \hline
+8 & Saya merasa sistem ini terasa merepotkan atau canggung saat digunakan. &  &  &  &  &  \\ \hline
+9 & Saya merasa sangat percaya diri saat menggunakan sistem ini. &  &  &  &  &  \\ \hline
+10 & Saya perlu mempelajari banyak hal terlebih dahulu sebelum dapat menggunakan sistem ini. &  &  &  &  &  \\ \hline
+\end{longtable}}
+

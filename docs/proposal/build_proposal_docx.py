@@ -8,6 +8,7 @@ import copy
 import re
 import struct
 from pathlib import Path
+from typing import NamedTuple
 
 import docx
 from docx.oxml import OxmlElement
@@ -42,7 +43,51 @@ TEXT_REPLACEMENTS = {
     "Wayan Evan Ada Munayana": "Penulis",
 }
 
-INLINE = re.compile(r"(\*\*.+?\*\*|\[\[.+?\]\]|\{\{.+?\}\}|\$[^$\n]+?\$|`[^`\n]+?`|\*[^*\s][^*]*?\*)")
+INLINE = re.compile(r"(\*\*.+?\*\*(?!\*)|\[\[.+?\]\]|\{\{.+?\}\}|\$[^$\n]+?\$|`[^`\n]+?`|\*[^*\s][^*]*?\*)")
+
+MONTH_NAMES = {
+    "jan": "Januari", "feb": "Februari", "mar": "Maret", "apr": "April",
+    "mei": "Mei", "jun": "Juni", "jul": "Juli", "agu": "Agustus",
+    "sep": "September", "okt": "Oktober", "nov": "November", "des": "Desember",
+}
+
+
+class GanttTable(NamedTuple):
+    year: str
+    months: list[tuple[str, list[str]]]
+    rows: list[tuple[str, str, list[bool]]]
+
+
+def parse_gantt_table(headers, rows, year=YEAR) -> GanttTable | None:
+    if len(headers) < 6 or headers[0].strip().lower() != "no" or headers[1].strip().lower() != "kegiatan":
+        return None
+    months: list[tuple[str, list[str]]] = []
+    for h in headers[2:]:
+        m = re.fullmatch(r"([A-Za-z]+)\s+(\d+)", h.strip())
+        if not m or m.group(1).lower() not in MONTH_NAMES:
+            return None
+        month_name = MONTH_NAMES[m.group(1).lower()]
+        week = m.group(2)
+        if months and months[-1][0] == month_name:
+            months[-1][1].append(week)
+        else:
+            months.append((month_name, [week]))
+    n_weeks = len(headers) - 2
+    parsed_rows: list[tuple[str, str, list[bool]]] = []
+    for r in rows:
+        no = r[0].strip() if len(r) > 0 else ""
+        keg = r[1].strip() if len(r) > 1 else ""
+        active = [bool((r[ci] if ci < len(r) else "").strip()) for ci in range(2, 2 + n_weeks)]
+        parsed_rows.append((no, keg, active))
+    return GanttTable(year=year, months=months, rows=parsed_rows)
+
+
+def is_likert_table(headers) -> bool:
+    return (
+        len(headers) >= 7
+        and headers[0].strip().lower() == "no"
+        and [h.strip() for h in headers[2:]] == ["1", "2", "3", "4", "5"]
+    )
 
 
 def math_to_unicode(expr):
@@ -343,7 +388,42 @@ def parse_chapter(md_text):
         yield ("break",)
 
 
-def make_caption_p(text, rpr, keep_next=True):
+def make_field_runs(instr_text, *, display=None, rpr=None):
+    runs = []
+    for ftype in ("begin",):
+        r = OxmlElement("w:r")
+        fc = OxmlElement("w:fldChar")
+        fc.set(qn("w:fldCharType"), ftype)
+        r.append(fc)
+        runs.append(r)
+    r_instr = OxmlElement("w:r")
+    it = OxmlElement("w:instrText")
+    it.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    it.text = f" {instr_text} "
+    r_instr.append(it)
+    runs.append(r_instr)
+    if display is not None:
+        r_sep = OxmlElement("w:r")
+        fc = OxmlElement("w:fldChar")
+        fc.set(qn("w:fldCharType"), "separate")
+        r_sep.append(fc)
+        runs.append(r_sep)
+        runs.append(make_run(display, rpr))
+    r_end = OxmlElement("w:r")
+    fc = OxmlElement("w:fldChar")
+    fc.set(qn("w:fldCharType"), "end")
+    r_end.append(fc)
+    runs.append(r_end)
+    return runs
+
+
+def _plain_caption(text):
+    s = re.sub(r"\[\[(.+?)\]\]", r"\1", text)
+    s = re.sub(r"\{\{(.+?)\}\}", r"\1", s)
+    return s.replace("**", "").replace("*", "").replace("`", "").replace('"', "'").strip()
+
+
+def make_caption_p(text, rpr, keep_next=True, tof_flag=None):
     ppr = OxmlElement("w:pPr")
     jc = OxmlElement("w:jc")
     jc.set(qn("w:val"), "center")
@@ -354,7 +434,11 @@ def make_caption_p(text, rpr, keep_next=True):
     sp.set(qn("w:before"), "120" if keep_next else "60")
     sp.set(qn("w:after"), "80" if keep_next else "120")
     ppr.append(sp)
-    return make_p(inline_runs(text, rpr, bold=True), ppr)
+    runs = inline_runs(text, rpr, bold=True)
+    if tof_flag:
+        # Field TC tersembunyi menghubungkan keterangan bernomor ke Daftar Tabel/Gambar Word tanpa mengubah penomoran bab.
+        runs.extend(make_field_runs(f'TC "{_plain_caption(text)}" \\f {tof_flag} \\l 1'))
+    return make_p(runs, ppr)
 
 
 def resolve_image_path(rel_path):
@@ -394,7 +478,8 @@ def make_figure_blocks(document, img_rel, caption, rpr):
     ppr.append(sp)
     blocks = [p_el]
     if caption:
-        blocks.append(make_caption_p(caption, rpr, keep_next=False))
+        tof_flag = "g" if caption.startswith("Gambar ") else None
+        blocks.append(make_caption_p(caption, rpr, keep_next=False, tof_flag=tof_flag))
     return blocks
 
 
@@ -410,7 +495,7 @@ def make_eq_p(math_expr, eq_label, rpr):
     return make_p([make_run(f"{math_to_unicode(math_expr)}    ({eq_label})", rpr)], ppr)
 
 
-def make_word_table(headers, rows, base_rpr):
+def _new_table_shell(col_widths):
     tbl = OxmlElement("w:tbl")
     tblPr = OxmlElement("w:tblPr")
     tblW = OxmlElement("w:tblW")
@@ -434,76 +519,181 @@ def make_word_table(headers, rows, base_rpr):
         cellMar.append(m)
     tblPr.append(cellMar)
     tbl.append(tblPr)
-
-    total_dxa = 7938
-    has_no = headers[0].strip().lower() == "no"
-    is_compact_matrix = (not has_no) and all(len(c) <= 28 for r in rows for c in r)
-    if has_no and len(headers) > 1:
-        no_w = 500
-        rem = total_dxa - no_w
-        weights = [max(sum(len(r[ci]) for r in rows if ci < len(r)) / max(len(rows), 1), len(headers[ci])) ** 0.55
-                   for ci in range(1, len(headers))]
-        wsum = sum(weights) or 1.0
-        col_widths = [no_w] + [int(rem * w / wsum) for w in weights]
-    elif is_compact_matrix:
-        col_widths = [total_dxa // len(headers)] * len(headers)
-    else:
-        weights = [max(sum(len(r[ci]) for r in rows if ci < len(r)) / max(len(rows), 1), len(headers[ci])) ** 0.55
-                   for ci in range(len(headers))]
-        wsum = sum(weights) or 1.0
-        col_widths = [max(900, int(total_dxa * w / wsum)) for w in weights]
-        scale = total_dxa / sum(col_widths)
-        col_widths = [int(w * scale) for w in col_widths]
     grid = OxmlElement("w:tblGrid")
     for w in col_widths:
         gc = OxmlElement("w:gridCol")
         gc.set(qn("w:w"), str(w))
         grid.append(gc)
     tbl.append(grid)
+    return tbl
 
-    cell_rpr = copy.deepcopy(base_rpr) if base_rpr is not None else OxmlElement("w:rPr")
+
+def _cell_rpr(base_rpr):
+    rpr = copy.deepcopy(base_rpr) if base_rpr is not None else OxmlElement("w:rPr")
     for sz_tag in ("w:sz", "w:szCs"):
-        el = cell_rpr.find(qn(sz_tag))
+        el = rpr.find(qn(sz_tag))
         if el is None:
             el = OxmlElement(sz_tag)
-            cell_rpr.append(el)
+            rpr.append(el)
         el.set(qn("w:val"), "19")
+    return rpr
+
+
+def _make_cell(width_dxa, runs, *, align=None, fill=None, grid_span=1, v_merge=None, v_align=None, tight_lr=False):
+    tc = OxmlElement("w:tc")
+    tcPr = OxmlElement("w:tcPr")
+    tcW = OxmlElement("w:tcW")
+    tcW.set(qn("w:w"), str(width_dxa))
+    tcW.set(qn("w:type"), "dxa")
+    tcPr.append(tcW)
+    if grid_span > 1:
+        gs = OxmlElement("w:gridSpan")
+        gs.set(qn("w:val"), str(grid_span))
+        tcPr.append(gs)
+    if v_merge is not None:
+        vm = OxmlElement("w:vMerge")
+        if v_merge == "restart":
+            vm.set(qn("w:val"), "restart")
+        tcPr.append(vm)
+    if fill:
+        shd = OxmlElement("w:shd")
+        shd.set(qn("w:val"), "clear")
+        shd.set(qn("w:color"), "auto")
+        shd.set(qn("w:fill"), fill)
+        tcPr.append(shd)
+    if tight_lr:
+        # Margin kiri/kanan diperkecil agar angka minggu pada kolom 260 dxa tidak terpotong atau turun baris.
+        tcMar = OxmlElement("w:tcMar")
+        for side in ("left", "right"):
+            m = OxmlElement(f"w:{side}")
+            m.set(qn("w:w"), "20")
+            m.set(qn("w:type"), "dxa")
+            tcMar.append(m)
+        tcPr.append(tcMar)
+    if v_align:
+        va = OxmlElement("w:vAlign")
+        va.set(qn("w:val"), v_align)
+        tcPr.append(va)
+    tc.append(tcPr)
+    ppr = OxmlElement("w:pPr")
+    sp = OxmlElement("w:spacing")
+    sp.set(qn("w:before"), "0")
+    sp.set(qn("w:after"), "0")
+    sp.set(qn("w:line"), "260")
+    sp.set(qn("w:lineRule"), "auto")
+    ppr.append(sp)
+    if align:
+        jc = OxmlElement("w:jc")
+        jc.set(qn("w:val"), align)
+        ppr.append(jc)
+    tc.append(make_p(runs, ppr))
+    return tc
+
+
+def _add_table_row(tbl, cells, *, is_header=False):
+    tr = OxmlElement("w:tr")
+    trPr = OxmlElement("w:trPr")
+    trPr.append(OxmlElement("w:cantSplit"))
+    if is_header:
+        trPr.append(OxmlElement("w:tblHeader"))
+    tr.append(trPr)
+    for tc in cells:
+        tr.append(tc)
+    tbl.append(tr)
+
+
+def _weighted_widths(headers, rows, col_indices, avail_dxa, min_w=0):
+    weights = [
+        max(sum(len(r[ci]) for r in rows if ci < len(r)) / max(len(rows), 1), len(headers[ci]), 8) ** 0.55
+        for ci in col_indices
+    ]
+    wsum = sum(weights) or 1.0
+    return [max(min_w, int(avail_dxa * w / wsum)) for w in weights]
+
+
+def make_gantt_word_table(gantt: GanttTable, base_rpr):
+    total_dxa = 7938
+    total_weeks = sum(len(weeks) for _, weeks in gantt.months)
+    no_w = 450
+    rem = 4160  # Mengikuti total lebar 16 minggu pada template agar kolom Kegiatan tetap proporsional.
+    week_w = 260 if total_weeks == 16 else int(rem / total_weeks)
+    keg_w = total_dxa - no_w - week_w * total_weeks
+    col_widths = [no_w, keg_w] + [week_w] * total_weeks
+    tbl = _new_table_shell(col_widths)
+    rpr = _cell_rpr(base_rpr)
+
+    def hdr_cell(w, text, *, grid_span=1, v_merge=None, tight_lr=False):
+        return _make_cell(
+            w, inline_runs(text, rpr, bold=True), align="center",
+            fill="E6E6E6", grid_span=grid_span, v_merge=v_merge,
+            v_align="center", tight_lr=tight_lr,
+        )
+
+    _add_table_row(tbl, [
+        hdr_cell(no_w, "No", v_merge="restart"),
+        hdr_cell(keg_w, "Kegiatan", v_merge="restart"),
+        hdr_cell(week_w * total_weeks, gantt.year, grid_span=total_weeks),
+    ], is_header=True)
+
+    row2 = [hdr_cell(no_w, "", v_merge="continue"), hdr_cell(keg_w, "", v_merge="continue")]
+    for month_name, weeks in gantt.months:
+        row2.append(hdr_cell(week_w * len(weeks), month_name, grid_span=len(weeks)))
+    _add_table_row(tbl, row2, is_header=True)
+
+    row3 = [hdr_cell(no_w, "", v_merge="continue"), hdr_cell(keg_w, "", v_merge="continue")]
+    for _, weeks in gantt.months:
+        for wk in weeks:
+            row3.append(hdr_cell(week_w, wk, tight_lr=True))
+    _add_table_row(tbl, row3, is_header=True)
+
+    for no_val, keg_val, active_flags in gantt.rows:
+        cells = [
+            _make_cell(no_w, inline_runs(no_val, rpr), align="center", v_align="center"),
+            _make_cell(keg_w, inline_runs(keg_val, rpr), align="left", v_align="center"),
+        ]
+        for active in active_flags:
+            cells.append(_make_cell(week_w, [], fill="00B0F0" if active else None, tight_lr=True))
+        _add_table_row(tbl, cells, is_header=False)
+    return tbl
+
+
+def make_word_table(headers, rows, base_rpr):
+    gantt = parse_gantt_table(headers, rows)
+    if gantt is not None:
+        return make_gantt_word_table(gantt, base_rpr)
+
+    total_dxa = 7938
+    likert = is_likert_table(headers)
+    has_no = headers[0].strip().lower() == "no"
+    is_compact_matrix = (not has_no) and all(len(c) <= 28 for r in rows for c in r)
+    if likert:
+        no_w, likert_w = 480, 420
+        col_widths = [no_w, total_dxa - no_w - 5 * likert_w] + [likert_w] * 5
+    elif has_no and len(headers) > 1:
+        no_w = 500
+        col_widths = [no_w] + _weighted_widths(headers, rows, range(1, len(headers)), total_dxa - no_w)
+    elif is_compact_matrix:
+        col_widths = [total_dxa // len(headers)] * len(headers)
+    else:
+        raw = _weighted_widths(headers, rows, range(len(headers)), total_dxa, min_w=900)
+        scale = total_dxa / sum(raw)
+        col_widths = [int(w * scale) for w in raw]
+
+    tbl = _new_table_shell(col_widths)
+    rpr = _cell_rpr(base_rpr)
 
     def add_row(cells, is_header=False):
-        tr = OxmlElement("w:tr")
-        trPr = OxmlElement("w:trPr")
-        trPr.append(OxmlElement("w:cantSplit"))
-        if is_header:
-            trPr.append(OxmlElement("w:tblHeader"))
-        tr.append(trPr)
-        for ci, val in enumerate(cells):
-            tc = OxmlElement("w:tc")
-            tcPr = OxmlElement("w:tcPr")
-            tcW = OxmlElement("w:tcW")
-            tcW.set(qn("w:w"), str(col_widths[ci]))
-            tcW.set(qn("w:type"), "dxa")
-            tcPr.append(tcW)
-            if is_header:
-                shd = OxmlElement("w:shd")
-                shd.set(qn("w:val"), "clear")
-                shd.set(qn("w:color"), "auto")
-                shd.set(qn("w:fill"), "E6E6E6")
-                tcPr.append(shd)
-            tc.append(tcPr)
-            ppr = OxmlElement("w:pPr")
-            sp = OxmlElement("w:spacing")
-            sp.set(qn("w:before"), "0")
-            sp.set(qn("w:after"), "0")
-            sp.set(qn("w:line"), "260")
-            sp.set(qn("w:lineRule"), "auto")
-            ppr.append(sp)
-            if is_header or (ci == 0 and headers[0].lower() == "no"):
-                jc = OxmlElement("w:jc")
-                jc.set(qn("w:val"), "center")
-                ppr.append(jc)
-            tc.append(make_p(inline_runs(val, cell_rpr, bold=is_header), ppr))
-            tr.append(tc)
-        tbl.append(tr)
+        row_cells = []
+        for ci in range(len(headers)):
+            val = cells[ci] if ci < len(cells) else ""
+            center = is_header or (ci == 0 and has_no) or (likert and ci >= 2)
+            row_cells.append(_make_cell(
+                col_widths[ci],
+                inline_runs(val, rpr, bold=is_header),
+                align="center" if center else None,
+                fill="E6E6E6" if is_header else None,
+            ))
+        _add_table_row(tbl, row_cells, is_header=is_header)
 
     add_row(headers, is_header=True)
     for row in rows:
@@ -693,51 +883,111 @@ def main():
             return f"[{global_nums[k]}]"
         return re.sub(r"\[(\d+)\]", repl, text)
 
+    lamp_h2_rpr = OxmlElement("w:rPr")
+    lamp_rf = OxmlElement("w:rFonts")
+    for attr in ("w:ascii", "w:hAnsi", "w:cs"):
+        lamp_rf.set(qn(attr), "Arial")
+    lamp_h2_rpr.append(lamp_rf)
+    lamp_h2_rpr.append(OxmlElement("w:b"))
+    lamp_h2_rpr.append(OxmlElement("w:bCs"))
+    for sztag in ("w:sz", "w:szCs"):
+        sz = OxmlElement(sztag)
+        sz.set(qn("w:val"), "22")
+        lamp_h2_rpr.append(sz)
+
+    def make_lamp_h2_ppr(page_break):
+        ppr = OxmlElement("w:pPr")
+        ppr.append(OxmlElement("w:keepNext"))
+        if page_break:
+            ppr.append(OxmlElement("w:pageBreakBefore"))
+        sp = OxmlElement("w:spacing")
+        sp.set(qn("w:before"), "200")
+        sp.set(qn("w:after"), "80")
+        ppr.append(sp)
+        return ppr
+
+    def render_blocks(md, eq_prefix, *, numbered_h2=True):
+        local_map = {n: (entry, key) for n, entry, key in references_from(md)}
+        new, num_id, eq_idx, seen_h2 = [], None, 0, False
+        for block in parse_chapter(md):
+            kind = block[0]
+            if kind == "break":
+                num_id = None
+            elif kind == "h2":
+                if numbered_h2:
+                    new.append(make_p(inline_runs(block[1], h_run_rpr, bold=False), h2_ppr))
+                else:
+                    # Setiap lampiran selain yang pertama dimulai di halaman baru tanpa style Heading2 agar tidak masuk Daftar Isi.
+                    new.append(make_p(inline_runs(block[1], lamp_h2_rpr, bold=True), make_lamp_h2_ppr(seen_h2)))
+                    seen_h2 = True
+            elif kind == "h3":
+                new.append(make_p(inline_runs(block[1], h_run_rpr, bold=False), h3_ppr))
+            elif kind == "p":
+                new.append(make_p(inline_runs(remap_cites(block[1], local_map), body_rpr), body_ppr()))
+            elif kind == "li":
+                if num_id is None:
+                    num_id = numbering.new_list()
+                new.append(make_p(inline_runs(remap_cites(block[2], local_map), list_rpr),
+                                  list_ppr(list_proto_ppr, num_id, block[1])))
+            elif kind == "sist":
+                new.append(make_p(inline_runs(block[1], sist_title_rpr, bold=True), sist_title_ppr))
+                new.append(make_p(inline_runs(remap_cites(block[2], local_map), sist_desc_rpr), sist_desc_ppr))
+            elif kind == "table":
+                cap, hdrs, rows = block[1], block[2], block[3]
+                if cap:
+                    remapped_cap = remap_cites(cap, local_map)
+                    tof_flag = "t" if (numbered_h2 and remapped_cap.startswith("Tabel ")) else None
+                    new.append(make_caption_p(remapped_cap, body_rpr, tof_flag=tof_flag))
+                remapped_hdrs = [remap_cites(c, local_map) for c in hdrs]
+                remapped_rows = [[remap_cites(c, local_map) for c in r] for r in rows]
+                new.append(make_word_table(remapped_hdrs, remapped_rows, body_rpr))
+            elif kind == "img":
+                cap = remap_cites(block[1], local_map) if block[1] else ""
+                new.extend(make_figure_blocks(d, block[2], cap, body_rpr))
+            elif kind == "eq":
+                eq_idx += 1
+                new.append(make_eq_p(block[1], f"{eq_prefix}.{eq_idx}", body_rpr))
+        return new
+
+    def insert_after(anchor, blocks):
+        cursor = anchor
+        for p in blocks:
+            cursor.addnext(p)
+            cursor = p
+
+    def replace_tof(heading_text, flag):
+        anchor = find_heading(heading_text)
+        nxt = anchor.getnext()
+        to_remove = []
+        while nxt is not None and not is_boundary(nxt) and not pure_pagebreak(nxt):
+            if style_of(nxt) == "TableofFigures":
+                to_remove.append(nxt)
+            nxt = nxt.getnext()
+        insert_after_el = anchor
+        for el in to_remove:
+            body.remove(el)
+        # Field TOC berbasis flag TC (\f t / \f g) mencakup seluruh bab termasuk Bab III yang tidak ada di template lama.
+        tof_p = make_p(make_field_runs(f'TOC \\h \\z \\f {flag} \\l "1-1"', display="", rpr=body_rpr), style="TableofFigures")
+        insert_after_el.addnext(tof_p)
+
+    replace_tof("DAFTAR TABEL", "t")
+    replace_tof("DAFTAR GAMBAR", "g")
+
     for chap_idx, (heading_text, pattern) in enumerate(CHAPTERS, start=1):
         anchor = find_heading(heading_text)
         clear_after(anchor)
         files = sorted(PROPOSAL.glob(pattern))
-        cursor = anchor
         if not files:
             new = [make_p(inline_runs(f"[[BAB {heading_text} belum disusun. Tulis di docs/proposal/{pattern}]]", body_rpr))]
         else:
-            md = files[0].read_text(encoding="utf-8")
-            local_map = {n: (entry, key) for n, entry, key in references_from(md)}
-            new, num_id, eq_idx = [], None, 0
-            for block in parse_chapter(md):
-                kind = block[0]
-                if kind == "break":
-                    num_id = None
-                elif kind == "h2":
-                    new.append(make_p(inline_runs(block[1], h_run_rpr, bold=False), h2_ppr))
-                elif kind == "h3":
-                    new.append(make_p(inline_runs(block[1], h_run_rpr, bold=False), h3_ppr))
-                elif kind == "p":
-                    new.append(make_p(inline_runs(remap_cites(block[1], local_map), body_rpr), body_ppr()))
-                elif kind == "li":
-                    if num_id is None:
-                        num_id = numbering.new_list()
-                    new.append(make_p(inline_runs(remap_cites(block[2], local_map), list_rpr),
-                                      list_ppr(list_proto_ppr, num_id, block[1])))
-                elif kind == "sist":
-                    new.append(make_p(inline_runs(block[1], sist_title_rpr, bold=True), sist_title_ppr))
-                    new.append(make_p(inline_runs(remap_cites(block[2], local_map), sist_desc_rpr), sist_desc_ppr))
-                elif kind == "table":
-                    cap, hdrs, rows = block[1], block[2], block[3]
-                    if cap:
-                        new.append(make_caption_p(remap_cites(cap, local_map), body_rpr))
-                    remapped_hdrs = [remap_cites(c, local_map) for c in hdrs]
-                    remapped_rows = [[remap_cites(c, local_map) for c in r] for r in rows]
-                    new.append(make_word_table(remapped_hdrs, remapped_rows, body_rpr))
-                elif kind == "img":
-                    cap = remap_cites(block[1], local_map) if block[1] else ""
-                    new.extend(make_figure_blocks(d, block[2], cap, body_rpr))
-                elif kind == "eq":
-                    eq_idx += 1
-                    new.append(make_eq_p(block[1], f"{chap_idx}.{eq_idx}", body_rpr))
-        for p in new:
-            cursor.addnext(p)
-            cursor = p
+            new = render_blocks(files[0].read_text(encoding="utf-8"), str(chap_idx), numbered_h2=True)
+        insert_after(anchor, new)
+
+    lampiran = find_heading("LAMPIRAN")
+    clear_after(lampiran)
+    lampiran_md = PROPOSAL / "lampiran.md"
+    if lampiran_md.is_file():
+        insert_after(lampiran, render_blocks(lampiran_md.read_text(encoding="utf-8"), "L", numbered_h2=False))
 
     pustaka = find_heading("DAFTAR PUSTAKA")
     clear_after(pustaka)

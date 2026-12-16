@@ -6,7 +6,7 @@
 
 {\setstretch{1.15}\fontsize{9}{11}\selectfont
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\centering\arraybackslash}p{0.75cm}|>{\raggedright\arraybackslash}p{2.00cm}|>{\raggedright\arraybackslash}p{3.54cm}|>{\raggedright\arraybackslash}p{6.46cm}|}
+\begin{longtable}{|>{\centering\arraybackslash\hspace{0pt}}p{0.75cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{2.00cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{3.54cm}|>{\raggedright\arraybackslash\hspace{0pt}}p{6.46cm}|}
 \caption{\emph{State of the Art}}\\
 \hline
 \rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Peneliti dan Tahun} & \centering\arraybackslash\textbf{Judul Penelitian} & \centering\arraybackslash\textbf{Hasil Penelitian} \\
@@ -60,7 +60,7 @@ Kombinasi nilai dampak dan urgensi dipetakan ke dalam matriks prioritas empat ti
   \renewcommand{\arraystretch}{1.3}
   \begin{tabularx}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
     \hline
-    \rowcolor{gray!15} \multicolumn{1}{|c|}{\textbf{Dampak / Urgensi}} & \multicolumn{1}{|c|}{\textbf{Urgensi Tinggi}} & \multicolumn{1}{|c|}{\textbf{Urgensi Sedang}} & \multicolumn{1}{|c|}{\textbf{Urgensi Rendah}} \\
+    \rowcolor{gray!15} \multicolumn{1}{|c|}{\textbf{Dampak /\allowbreak{} Urgensi}} & \multicolumn{1}{|c|}{\textbf{Urgensi Tinggi}} & \multicolumn{1}{|c|}{\textbf{Urgensi Sedang}} & \multicolumn{1}{|c|}{\textbf{Urgensi Rendah}} \\
     \hline
     Dampak Tinggi & P1 (Kritis) & P2 (Tinggi) & P3 (Sedang) \\ \hline
     Dampak Sedang & P2 (Tinggi) & P3 (Sedang) & P4 (Rendah) \\ \hline
@@ -106,9 +106,9 @@ TanStack Start merupakan kerangka kerja web \emph{full-stack} berbasis React yan
 
 PostgreSQL merupakan sistem manajemen basis data relasional objek (\emph{object-relational database management system}) bersifat \emph{open-source} yang mendukung keutuhan transaksi ACID, relasi tabel ketat, serta tipe data JSON terstruktur \cite{PostgreSQLDocs}. Akses basis data dari aplikasi TypeScript dilakukan menggunakan Drizzle ORM, yaitu pustaka \emph{Object-Relational Mapping} ringan berbasis skema TypeScript yang memetakan tabel dan kueri SQL secara bertipe aman tanpa mengorbankan kendali atas kueri relasional \cite{DrizzleORMDocs}.
 
-\subsection{Antarmuka shadcn/ui dan Penerapan Coolify pada VPS}
+\subsection{Antarmuka shadcn/\allowbreak{}ui dan Penerapan Coolify pada VPS}
 
-Komponen antarmuka dasbor web dibangun menggunakan shadcn/ui, yaitu kumpulan komponen antarmuka yang dapat disalin langsung ke kode proyek dan dikustomisasi sehingga tampilan tabel tiket, filter prioritas, serta formulir koreksi triase tetap konsisten dan mudah diakses \cite{ShadcnUIDocs}. Penerapan (\emph{deployment}) aplikasi web, layanan \emph{webhook} HTTPS, dan basis data PostgreSQL dilakukan pada \emph{Virtual Private Server} (VPS) menggunakan Coolify, yakni platform pengelolaan penerapan \emph{self-hosted} berbasis kontainer yang menyederhanakan konfigurasi sertifikat TLS, variabel lingkungan, dan pembaruan rilis \cite{CoolifyDocs}.
+Komponen antarmuka dasbor web dibangun menggunakan shadcn/\allowbreak{}ui, yaitu kumpulan komponen antarmuka yang dapat disalin langsung ke kode proyek dan dikustomisasi sehingga tampilan tabel tiket, filter prioritas, serta formulir koreksi triase tetap konsisten dan mudah diakses \cite{ShadcnUIDocs}. Penerapan (\emph{deployment}) aplikasi web, layanan \emph{webhook} HTTPS, dan basis data PostgreSQL dilakukan pada \emph{Virtual Private Server} (VPS) menggunakan Coolify, yakni platform pengelolaan penerapan \emph{self-hosted} berbasis kontainer yang menyederhanakan konfigurasi sertifikat TLS, variabel lingkungan, dan pembaruan rilis \cite{CoolifyDocs}.
 
 \section{Metode Pengembangan \emph{Prototype}}
 
@@ -147,7 +147,7 @@ Penggunaan statistik kappa juga perlu memperhatikan sifat sensitivitasnya terhad
 
 \subsection{\emph{User Acceptance Testing} (UAT) dan \emph{System Usability Scale} (SUS)}
 
-\emph{User Acceptance Testing} (UAT) merupakan pengujian yang melibatkan pengguna akhir secara langsung pada skenario operasional nyata untuk memastikan sistem memenuhi kebutuhan bisnis dan layak diterapkan \cite{JSAI2026UAT}. Pada penelitian ini, UAT menilai penerimaan karyawan sebagai pelapor di Telegram, staf \emph{IT support} sebagai pengelola tiket, serta Kabag/Manager IT sebagai pemantau laporan.
+\emph{User Acceptance Testing} (UAT) merupakan pengujian yang melibatkan pengguna akhir secara langsung pada skenario operasional nyata untuk memastikan sistem memenuhi kebutuhan bisnis dan layak diterapkan \cite{JSAI2026UAT}. Pada penelitian ini, UAT menilai penerimaan karyawan sebagai pelapor di Telegram, staf \emph{IT support} sebagai pengelola tiket, serta Kabag/\allowbreak{}Manager IT sebagai pemantau laporan.
 
 \emph{System Usability Scale} (SUS) merupakan kuesioner baku berisi sepuluh pernyataan berskala Likert 1 (sangat tidak setuju) sampai 5 (sangat setuju) untuk mengukur persepsi kegunaan sistem secara cepat dan andal \cite{JSAI2026}, \cite{Lewis2018}, \cite{JTT2026}. Pernyataan bernomor ganjil (1, 3, 5, 7, 9) bersifat positif sehingga berkontribusi $x_i - 1$, sedangkan pernyataan bernomor genap (2, 4, 6, 8, 10) bersifat negatif sehingga berkontribusi $5 - x_i$ \cite{Lewis2018}. Total kontribusi dikalikan 2,5 untuk memperoleh skor pada rentang 0 sampai 100 sebagaimana dirumuskan pada Persamaan (2.4) \cite{Lewis2018}:
 \begin{equation}
