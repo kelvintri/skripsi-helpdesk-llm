@@ -34,3 +34,7 @@ Aturan tetap untuk setiap pekerjaan di repo ini. Tujuan repo: proposal dan siste
 - Bank referensi: `docs/reference/README.md` dan `docs/reference/referensi.bib`. Jangan pakai ulang referensi proposal v1.
 - Setiap referensi baru wajib dicek metadatanya ke Crossref (DOI) atau arXiv sebelum masuk. Jangan mengarang sitasi. Klaim isi hanya dari abstrak atau naskah yang benar-benar dibaca. Tandai entri yang abstraknya belum dibaca.
 - Teks yang wajib diisi penulis ditulis sebagai `[[...]]` (`\kosong{...}` di LaTeX). Nilai contoh atau jumlah sementara yang sengaja dibuat palsu agar naskah tampak rapi ditulis sebagai `{{...}}` (`\isian{...}` di LaTeX) agar tampil bersih saat dicetak, tetapi mudah dicari dan dapat disorot kuning dengan mengaktifkan `\tandaiisiantrue` di `docs/latex/main.tex`.
+
+## Handoff dan rencana implementasi aplikasi
+
+- Baca `docs/HANDOFF.md` sebelum mulai mengerjakan aplikasi `web/` atau skrip pengumpulan data WhatsApp; seluruh keputusan arsitektur (struktur `web/`, Better Auth, *invitation link* Telegram, `gemini-2.5-flash`, fallback manual, status tiket, Docker Compose, dan urutan Fase 1–4) sudah terkunci di sana.
