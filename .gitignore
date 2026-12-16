@@ -1,0 +1,12 @@
+# LaTeX build artifacts (keep compiled proposal-ta.pdf)
+docs/latex/build/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# OS and Office temporary/lock files
+~$*.docx
+.DS_Store
+Thumbs.db

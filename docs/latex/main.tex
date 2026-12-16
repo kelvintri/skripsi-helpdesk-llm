@@ -1,0 +1,41 @@
+% Proposal Tugas Akhir versi LLM. Kompilasi: python docs/proposal/build_latex.py
+% Bab I sampai IV dibangkitkan dari docs/proposal/bab-*.md ke folder bab/. Jangan sunting bab/*.tex langsung.
+\documentclass{stikomta}
+\addbibresource{../reference/referensi.bib}
+
+% Aktifkan baris berikut untuk menandai isian [..] dan nilai contoh dengan warna kuning.
+% \tandaiisiantrue
+
+\judul{Sistem Informasi Helpdesk dengan Triase Tiket Berbasis Large Language Model di PT XYZ}
+\penulis{Kelvin Triansyah}
+\nim{230030451}
+\tahun{2027}
+\pembimbingutama{I Gede Suardika, S.Kom., M.Kom.}
+\pembimbingpendamping{\kosong{Nama Dosen Pembimbing Pendamping}}
+\kaprodi{Pande Putu Gede Putra Pertama, S.T., M.T.}
+
+\begin{document}
+
+\buatsampul
+\pagenumbering{roman}
+\buatpersetujuan
+\input{front/kata-pengantar}
+\buatdaftarisi
+\buatdaftartabel
+\buatdaftargambar
+
+\mulaiisi
+\input{bab/bab1}
+\input{bab/bab2}
+\input{bab/bab3}
+\input{bab/bab4}
+
+\buatdaftarpustaka
+
+\chapter*{LAMPIRAN}
+\phantomsection
+\addcontentsline{toc}{chapter}{LAMPIRAN}
+\kosong{Lampiran A. Rancangan kasus uji \emph{black box testing}; Lampiran B. Skenario UAT; Lampiran C. Instrumen SUS.}
+
+\cleardoublepage
+\end{document}

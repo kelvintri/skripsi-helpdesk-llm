@@ -1,0 +1,158 @@
+\chapter{TINJAUAN PUSTAKA}
+
+\section{\emph{State of the Art}}
+
+\emph{State of the art} memuat ringkasan penelitian terdahulu yang relevan dengan pengembangan sistem informasi \emph{helpdesk}, klasifikasi serta triase tiket secara otomatis, pemanfaatan \emph{Large Language Model} (LLM), dan integrasi chatbot Telegram. Peninjauan dilakukan terhadap sembilan publikasi periode 2023 sampai dengan 2026 yang mencakup pendekatan berbasis LLM, \emph{machine learning} dan \emph{deep learning} konvensional, chatbot berbasis \emph{Retrieval-Augmented Generation} (RAG) maupun Telegram, serta \emph{helpdesk} web pada industri konstruksi di Indonesia. Rangkuman penelitian terdahulu tersebut disajikan pada Tabel 2.1.
+
+{\setstretch{1.15}\fontsize{9}{11}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\centering\arraybackslash}p{0.75cm}|>{\raggedright\arraybackslash}p{2.00cm}|>{\raggedright\arraybackslash}p{3.54cm}|>{\raggedright\arraybackslash}p{6.46cm}|}
+\caption{\emph{State of the Art}}\\
+\hline
+\rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Peneliti dan Tahun} & \centering\arraybackslash\textbf{Judul Penelitian} & \centering\arraybackslash\textbf{Hasil Penelitian} \\
+\hline
+\endfirsthead
+\multicolumn{4}{c}{\bfseries Tabel \thetable{} (Lanjutan)}\\[4pt]
+\hline
+\rowcolor{gray!15} \centering\arraybackslash\textbf{No} & \centering\arraybackslash\textbf{Peneliti dan Tahun} & \centering\arraybackslash\textbf{Judul Penelitian} & \centering\arraybackslash\textbf{Hasil Penelitian} \\
+\hline
+\endhead
+\hline
+\endfoot
+1 & Susilo, Suhamnas, dan Budi (2026) \cite{Susilo2026} & \emph{AI-Integrated Helpdesk Ticketing with Contextual Chatbot and Automated Ticket Generation} & Mengembangkan \emph{helpdesk} web berbasis LLM melalui OpenRouter dengan percakapan kontekstual dan penyusunan draf tiket otomatis. Uji 30 skenario buatan menurunkan rata-rata waktu penyiapan tiket dari 66,30 detik menjadi 31,77 detik (turun 52,09\%) dengan kesesuaian kategori 100\%, tetapi kesesuaian prioritas hanya 33,33\% karena kecenderungan menaikkan tingkat insiden rendah dan sedang. \\ \hline
+2 & Carroll dkk. (2026) \cite{Carroll2026} & \emph{Evaluating Large Language Models for Automated REDCap Support Ticket Triage and Response} & Mengevaluasi GPT-4o tanpa dan dengan RAG pada 90 tiket dukungan nyata dibandingkan penilaian pakar. Kategorisasi mencapai kesesuaian tinggi (kappa sekitar 0,85; akurasi 81\% sampai 89\%), sedangkan GPT-4o standar paling sesuai pada penilaian kompleksitas dibandingkan varian RAG yang cenderung melebihkan kompleksitas. \\ \hline
+3 & Paket dkk. (2024) \cite{UBMK2024} & \emph{IT Service Desk Ticket Classification via Large Language Models} & Membandingkan LLM (Titan, Llama, Mistral) terhadap model BERT menggunakan \emph{zero-shot}, \emph{fine-tuning}, dan RAG pada klasifikasi 172 kategori tiket layanan TI berbahasa Turki. Hasil menunjukkan model BERT mengungguli LLM yang tidak dilatih khusus ketika jumlah kategori sangat besar. \\ \hline
+4 & Crosley dan Wasito (2023) \cite{Sinkron2023} & \emph{Improving IT Support Efficiency Using AI-Driven Ticket Random Forest Classification Technique} & Mengklasifikasikan dan memprioritaskan tiket \emph{IT support} pada perusahaan di Indonesia menggunakan \emph{Random Forest} yang diperkaya atribut urgensi, dampak, keahlian, serta pengayaan teks GPT-3. Pendekatan ini memerlukan pengumpulan lebih dari 1.000 tiket historis dari sistem GLPI. \\ \hline
+5 & Wibowo, Simanjuntak, dan Christanto (2026) \cite{Ilkom2026} & \emph{Web-Based IT Helpdesk System with Naive Bayes Automatic Ticket Classification Using Laravel} & Membangun \emph{helpdesk} web Laravel 10 yang terintegrasi dengan \emph{microservice} \emph{Multinomial Naive Bayes} dan TF-IDF. Model dilatih pada 450 tiket berlabel lima kategori dengan akurasi uji 88,9\%, \emph{macro}-F1 87,6\%, uji \emph{black box} 100\%, dan skor SUS 76,25 pada 25 responden. \\ \hline
+6 & Arismandika, Aryanto, dan Sunarya (2023) \cite{JIM2023} & \emph{Helpdesk Ticket Classification for Technician Assignment Routes Using BiLSTM} & Menerapkan \emph{deep learning} BiLSTM pada 160.000 data permintaan \emph{helpdesk} (128.000 latih dan 32.000 uji) dalam 13 label rute penugasan teknisi, menghasilkan akurasi 91,18\%, \emph{precision} 95,05\%, dan \emph{recall} 93,28\%. \\ \hline
+7 & Pratama dan Sisephaputra (2024) \cite{JINACS2024} & \emph{Pengembangan Sistem Helpdesk Menggunakan Chatbot dengan Metode Retrieval-Augmented Generation (RAG)} & Mengembangkan chatbot \emph{helpdesk} kampus berbasis FastAPI dan Next.js yang memadukan Gemini dan pencarian semantik FAISS. Sistem berfokus menjawab pertanyaan administratif dari dokumen, bukan melakukan triase tiket gangguan. \\ \hline
+8 & Shanty, Swastyastu, dan Wikanningrum (2026) \cite{Sisfotenika2026} & \emph{Pengembangan Telegram Chatbot Berbasis Natural Language Processing Terintegrasi dengan Sistem Informasi Inventory Koperasi Universitas Dr. Soetomo} & Mengintegrasikan chatbot Telegram berbasis pemrosesan bahasa alami melalui arsitektur \emph{webhook} untuk pengecekan stok, harga, dan kategori barang secara \emph{real-time} dengan keberhasilan pengenalan \emph{intent} fungsional 86\%, tetapi belum menangani triase laporan gangguan TI. \\ \hline
+9 & Junadi (2024) \cite{Jutisi2024} & \emph{Rancangan Sistem Informasi IT Helpdesk Berbasis Web pada PT. Nusa Raya Cipta Tbk.} & Merancang sistem informasi \emph{IT helpdesk} berbasis web dengan metode \emph{waterfall} pada perusahaan konstruksi yang sebelumnya menerima laporan manual dan melalui WhatsApp. Pencatatan tiket menjadi terstruktur, tetapi pelaporan masih mengandalkan formulir web tanpa triase otomatis. \\ \hline
+\end{longtable}}
+
+Berdasarkan ringkasan pada Tabel 2.1, penelitian terdahulu terbagi ke dalam tiga pola yang masing-masing masih menyisakan celah bagi kebutuhan PT XYZ. Kelompok pertama mengembangkan \emph{helpdesk} web konvensional pada perusahaan konstruksi maupun perusahaan layanan TI \cite{Jutisi2024}, \cite{JATI2025}, yang menertibkan pencatatan tetapi tetap bergantung pada pengisian formulir manual serta penilaian prioritas secara subjektif. Kelompok kedua memanfaatkan \emph{machine learning} dan \emph{deep learning} seperti \emph{Random Forest}, \emph{Multinomial Naive Bayes}, dan BiLSTM \cite{Sinkron2023}, \cite{Ilkom2026}, \cite{JIM2023}, yang menunjukkan kinerja klasifikasi tinggi tetapi mensyaratkan ratusan hingga ratusan ribu data tiket historis berlabel yang belum dimiliki PT XYZ. Kelompok ketiga sudah memakai chatbot atau LLM \cite{Susilo2026}, \cite{Carroll2026}, \cite{UBMK2024}, \cite{JINACS2024}, \cite{Sisfotenika2026}, tetapi berfokus pada penjawaban dokumen berbasis RAG, layanan informasi inventaris, atau klasifikasi tanpa mengukur pengaruh pertanyaan klarifikasi pada laporan berbahasa Indonesia informal.
+
+Temuan Susilo dkk. \cite{Susilo2026} secara khusus memperlihatkan bahwa penentuan prioritas secara langsung oleh LLM baru mencapai kesesuaian 33,33\% karena model sering menaikkan tingkat insiden rendah dan sedang sehingga penentuan prioritas memerlukan aturan kebijakan atau validasi manusia. Temuan Paket dkk. \cite{UBMK2024} juga menegaskan bahwa LLM tanpa pelatihan khusus kesulitan ketika jumlah kelas sangat besar (172 kategori) sehingga pembatasan kategori pada lima kelas operasional yang jelas menjadi penting. Oleh karena itu, penelitian ini merancang triase berbasis LLM tanpa data latih melalui percakapan Telegram Bot yang mengekstraksi kategori (lima kelas), dampak, dan urgensi dengan keluaran terstruktur, mengajukan pertanyaan klarifikasi apabila informasi dampak atau urgensi belum lengkap, lalu menghitung prioritas P1 sampai P4 secara deterministik menggunakan matriks dampak dan urgensi serta memverifikasi hasilnya terhadap penilaian pakar pada laporan nyata.
+
+\section{\emph{Helpdesk} dan Manajemen Tiket}
+
+\emph{Helpdesk} merupakan titik kontak utama antara pengguna dan tim layanan teknologi informasi (TI) untuk menerima laporan gangguan, menangani permintaan layanan, serta memastikan aktivitas kerja pengguna kembali berjalan \cite{Jutisi2024}, \cite{JATI2025}. Pada organisasi yang masih mengandalkan pelaporan lisan, telepon, atau pesan singkat tanpa sistem pencatatan terpusat, laporan gangguan rentan tercecer, progres penanganan sulit dipantau, dan riwayat penyelesaian tidak terdokumentasi untuk evaluasi layanan \cite{Jutisi2024}, \cite{JATI2025}, \cite{JSIMTEK2024}.
+
+Pengelolaan \emph{helpdesk} modern bertumpu pada sistem manajemen tiket (\emph{ticketing system}), yakni mekanisme pencatatan setiap laporan ke dalam satu entitas tiket bernomor unik yang menyimpan identitas pelapor, deskripsi gangguan, kategori, tingkat prioritas, penanggung jawab, status, serta catatan waktu penanganan \cite{JATI2025}, \cite{JSIMTEK2024}. Siklus hidup tiket umumnya mencakup tahap pencatatan (\emph{logging}), pengelompokan (\emph{categorization}), penentuan prioritas (\emph{prioritization}), penugasan dan penyelesaian (\emph{resolution}), serta penutupan (\emph{closure}) \cite{AXELOS2019}. Keberadaan sistem tiket memungkinkan petugas \emph{IT support} memantau antrean pekerjaan secara transparan sekaligus menyediakan data riwayat bagi pimpinan TI sebagai dasar evaluasi kinerja layanan \cite{JATI2025}.
+
+\section{Prioritas Tiket Berdasarkan Dampak dan Urgensi}
+
+Kerangka \emph{Information Technology Infrastructure Library} (ITIL) 4 mendefinisikan manajemen insiden (\emph{incident management}) sebagai praktik untuk meminimalkan dampak negatif insiden dengan memulihkan operasional layanan secepat mungkin \cite{AXELOS2019}. Ketika jumlah laporan melebihi kapasitas penanganan serentak tim \emph{IT support}, insiden perlu diurutkan menggunakan mekanisme prioritas yang objektif dan terdokumentasi \cite{AXELOS2019}.
+
+Penentuan prioritas pada ITIL 4 didasarkan pada dua dimensi utama \cite{AXELOS2019}:
+
+\begin{enumerate}
+  \item Dampak (\emph{impact}), yaitu tingkat pengaruh suatu insiden terhadap proses bisnis, jumlah pengguna yang terganggu, atau layanan kritikal perusahaan.
+  \item Urgensi (\emph{urgency}), yaitu seberapa cepat insiden harus diselesaikan berdasarkan tenggat pekerjaan, ketersediaan solusi sementara (\emph{workaround}), serta konsekuensi apabila penanganan tertunda.
+\end{enumerate}
+
+Kombinasi nilai dampak dan urgensi dipetakan ke dalam matriks prioritas empat tingkat (P1 sampai P4) sebagaimana ditunjukkan pada Tabel 2.2. Pemisahan ekstraksi nilai dampak dan urgensi dari perhitungan prioritas melalui matriks kebijakan menjaga konsistensi urutan penanganan dan mencegah kecenderungan LLM menaikkan level prioritas secara tidak konsisten \cite{Susilo2026}, \cite{AXELOS2019}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Matriks Penentuan Prioritas Berdasarkan Dampak dan Urgensi}
+  {\setstretch{1.2}\fontsize{10}{12}\selectfont
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+    \hline
+    \rowcolor{gray!15} \multicolumn{1}{|c|}{\textbf{Dampak / Urgensi}} & \multicolumn{1}{|c|}{\textbf{Urgensi Tinggi}} & \multicolumn{1}{|c|}{\textbf{Urgensi Sedang}} & \multicolumn{1}{|c|}{\textbf{Urgensi Rendah}} \\
+    \hline
+    Dampak Tinggi & P1 (Kritis) & P2 (Tinggi) & P3 (Sedang) \\ \hline
+    Dampak Sedang & P2 (Tinggi) & P3 (Sedang) & P4 (Rendah) \\ \hline
+    Dampak Rendah & P3 (Sedang) & P4 (Rendah) & P4 (Rendah) \\ \hline
+  \end{tabularx}}
+\end{table}
+
+\section{\emph{Large Language Model} (LLM)}
+
+\emph{Large Language Model} (LLM) merupakan model bahasa berbasis arsitektur Transformer berskala besar yang dilatih awal (\emph{pre-trained}) menggunakan korpus teks sangat luas sehingga mampu memahami konteks, menalar instruksi, dan menghasilkan teks bahasa alami lintas tugas \cite{Zhao2023}. Perkembangan skala parameter dan data pralatih memunculkan kemampuan pembelajaran dalam konteks (\emph{in-context learning}), yaitu kemampuan model mengerjakan tugas baru cukup dari instruksi (\emph{zero-shot}) atau dengan menyertakan sedikit contoh pada masukan (\emph{few-shot}) tanpa pelatihan ulang bobot model \cite{Brown2020}, \cite{Kojima2022}.
+
+Kemampuan \emph{zero-shot} dan \emph{few-shot} menjadikan LLM cocok diterapkan pada klasifikasi dan anotasi teks ketika organisasi belum memiliki himpunan data berlabel dalam jumlah besar \cite{SMR2025}. Evaluasi empiris pada empat dataset anotasi teks menunjukkan bahwa akurasi \emph{zero-shot} ChatGPT melampaui pekerja \emph{crowdsourcing} sekitar 25 poin persentase secara rata-rata \cite{Gilardi2023}. Studi perbandingan pada sepuluh model lintas skema pelatihan juga mengonfirmasi bahwa model generatif berukuran besar mampu memberikan kinerja klasifikasi teks kompetitif meskipun hanya diberi sedikit atau tanpa contoh latih \cite{SMR2025}.
+
+Meskipun memiliki kemampuan bahasa yang kuat, LLM memiliki keterbatasan keandalan. Model bahasa dapat mengalami halusinasi (\emph{hallucination}), yakni menghasilkan informasi yang tampak runtut dan meyakinkan tetapi tidak sesuai dengan fakta maupun masukan pengguna \cite{Ji2023}. Selain itu, evaluasi kolaborasi manusia dan LLM pada tugas anotasi menyimpulkan bahwa LLM efektif berperan sebagai asisten yang membantu mempercepat kerja manusia, tetapi belum tepat dijadikan penilai mandiri tanpa verifikasi pakar \cite{Carroll2026}, \cite{Gu2026}. Pada sistem \emph{helpdesk}, batasan ini diatasi dengan membatasi peran LLM pada ekstraksi informasi terstruktur, menanyakan klarifikasi jika data tidak cukup, dan tetap memberi kewenangan koreksi kepada petugas \emph{IT support}.
+
+\section{\emph{Prompt Engineering}, Keluaran Terstruktur, dan Pertanyaan Klarifikasi}
+
+Kualitas keluaran LLM pada tugas tanpa pelatihan ulang sangat bergantung pada perancangan instruksi masukan (\emph{prompt engineering}), yakni penyusunan peran sistem, definisi kategori, kriteria penilaian, serta contoh kasus yang tegas di dalam \emph{prompt} \cite{Brown2020}, \cite{SMR2025}. Pada ekstraksi informasi dari percakapan berbahasa alami, keluaran teks bebas sulit langsung disimpan ke basis data karena formatnya mudah berubah. Pendekatan keluaran terstruktur (\emph{structured output}) mengikat respons model ke dalam skema JSON deterministik sehingga setiap bidang seperti kategori, dampak, urgensi, dan ringkasan masalah selalu memiliki tipe data serta daftar nilai (\emph{enum}) yang valid \cite{Karlovic2026}, \cite{GeminiStructuredOutput}. Evaluasi ekstraksi pengetahuan terstruktur dari percakapan menunjukkan bahwa penyusunan \emph{prompt} yang tepat bersama validasi skema JSON meningkatkan ketepatan penguraian sekaligus menjamin keabsahan struktur data keluaran \cite{Karlovic2026}.
+
+Pada pelaporan gangguan melalui aplikasi pesan singkat, pesan pertama pengguna sering bersifat ringkas dan ambigu sehingga tidak langsung mencantumkan jumlah pengguna yang terdampak atau tenggat pekerjaan. Riset mutakhir menunjukkan bahwa LLM standar cenderung langsung menebak satu tafsir dari permintaan ambigu daripada menanyakan informasi yang kurang \cite{Zhang2024}. Kemampuan mengajukan pertanyaan klarifikasi (\emph{clarifying questions}) dalam dialog berorientasi tugas (\emph{task-oriented dialog}) merupakan komponen penting agar model dapat menggali fakta yang hilang secara proaktif sebelum mengambil keputusan \cite{Zhang2024}, \cite{ClarQ4LLM2026}. Pengujian pada \emph{benchmark} dialog berorientasi tugas ClarQ4LLM menegaskan bahwa perolehan informasi melalui klarifikasi multi-giliran masih menantang bagi LLM dan perlu dirancang dengan batasan alur yang terarah \cite{ClarQ4LLM2026}. Oleh sebab itu, penelitian ini membatasi jumlah pertanyaan klarifikasi, memfokuskannya pada celah informasi dampak atau urgensi, lalu mengukur perubahan ketepatan triase sebelum dan sesudah klarifikasi.
+
+\section{Gemini API}
+
+Gemini merupakan keluarga model multimodal berbasis Transformer yang dikembangkan Google dengan variasi ukuran model untuk beragam kebutuhan penalaran dan efisiensi latensi \cite{GeminiTeam2023}. Akses terprogram ke keluarga model Gemini disediakan melalui layanan antarmuka pemrograman Gemini API \cite{GeminiAPIDocs}.
+
+Dua kemampuan utama Gemini API menjadi dasar pemilihan layanan ini pada sistem \emph{helpdesk} PT XYZ. Pertama, fitur \emph{structured outputs} memungkinkan pengembang mendefinisikan skema JSON secara eksplisit pada permintaan API agar model hanya menghasilkan respons sesuai dengan skema yang ditetapkan \cite{GeminiStructuredOutput}. Kedua, ketentuan layanan tambahan Gemini API membedakan kebijakan pemrosesan data antara layanan gratis dan layanan berbayar (\emph{paid tier}); pada layanan berbayar, data masukan dan keluaran tidak digunakan untuk melatih ulang model \cite{GeminiAPITerms}. Ketentuan tersebut penting bagi kerahasiaan data operasional perusahaan, selain tetap menerapkan anonimisasi pada data uji riwayat percakapan.
+
+\section{Telegram Bot API}
+
+Telegram Bot API merupakan antarmuka berbasis HTTP yang memungkinkan aplikasi pihak ketiga beroperasi sebagai akun bot di dalam platform Telegram \cite{TelegramBotAPI}. Pengguna dapat berinteraksi dengan bot melalui pesan teks alami, tombol interaktif (\emph{inline keyboard}), serta perintah singkat tanpa perlu memasang aplikasi tambahan \cite{TelegramBotAPI}.
+
+Integrasi antara server sistem \emph{helpdesk} dan Telegram dilakukan melalui mekanisme \emph{webhook} HTTPS, yaitu pengiriman pembaruan pesan secara langsung dari server Telegram ke titik akhir (\emph{endpoint}) aplikasi begitu pengguna mengirim pesan \cite{TelegramBotAPI}. Pendekatan \emph{webhook} pada chatbot Telegram telah terbukti efektif menghubungkan percakapan bahasa alami pengguna dengan sistem informasi internal secara \emph{real-time} \cite{Sisfotenika2026}. Selain melayani percakapan pelapor secara pribadi, bot juga dapat mengirimkan notifikasi tiket baru beserta level prioritasnya ke grup Telegram tim \emph{IT support} dan mengirimkan pembaruan status tiket kembali kepada pelapor \cite{TelegramBotAPI}.
+
+\section{Teknologi Pengembangan Sistem}
+
+Pembangunan sistem informasi \emph{helpdesk} berbasis web dan bot Telegram ini memadukan tumpukan teknologi modern yang mendukung konsistensi tipe data dari sisi server hingga antarmuka pengguna.
+
+\subsection{TanStack Start dan TypeScript}
+
+TanStack Start merupakan kerangka kerja web \emph{full-stack} berbasis React yang menyediakan perutean bertipe aman (\emph{type-safe routing}), fungsi server (\emph{server functions}), dan \emph{server-side rendering} dalam satu proyek terpadu \cite{TanStackStartDocs}. Seluruh logika aplikasi ditulis menggunakan TypeScript, yaitu superset JavaScript dengan sistem tipe statis yang mendeteksi ketidaksesuaian struktur data sejak tahap kompilasi \cite{TypeScriptDocs}. Keduanya mempermudah berbagi definisi skema tiket dan keluaran terstruktur LLM antara titik akhir \emph{webhook} Telegram, layanan Gemini API, dan dasbor web \emph{IT support} \cite{TanStackStartDocs}, \cite{TypeScriptDocs}.
+
+\subsection{PostgreSQL dan Drizzle ORM}
+
+PostgreSQL merupakan sistem manajemen basis data relasional objek (\emph{object-relational database management system}) bersifat \emph{open-source} yang mendukung keutuhan transaksi ACID, relasi tabel ketat, serta tipe data JSON terstruktur \cite{PostgreSQLDocs}. Akses basis data dari aplikasi TypeScript dilakukan menggunakan Drizzle ORM, yaitu pustaka \emph{Object-Relational Mapping} ringan berbasis skema TypeScript yang memetakan tabel dan kueri SQL secara bertipe aman tanpa mengorbankan kendali atas kueri relasional \cite{DrizzleORMDocs}.
+
+\subsection{Antarmuka shadcn/ui dan Penerapan Coolify pada VPS}
+
+Komponen antarmuka dasbor web dibangun menggunakan shadcn/ui, yaitu kumpulan komponen antarmuka yang dapat disalin langsung ke kode proyek dan dikustomisasi sehingga tampilan tabel tiket, filter prioritas, serta formulir koreksi triase tetap konsisten dan mudah diakses \cite{ShadcnUIDocs}. Penerapan (\emph{deployment}) aplikasi web, layanan \emph{webhook} HTTPS, dan basis data PostgreSQL dilakukan pada \emph{Virtual Private Server} (VPS) menggunakan Coolify, yakni platform pengelolaan penerapan \emph{self-hosted} berbasis kontainer yang menyederhanakan konfigurasi sertifikat TLS, variabel lingkungan, dan pembaruan rilis \cite{CoolifyDocs}.
+
+\section{Metode Pengembangan \emph{Prototype}}
+
+Metode \emph{prototype} merupakan pendekatan \emph{Software Development Life Cycle} (SDLC) yang membangun model kerja awal sistem secara cepat untuk dievaluasi langsung oleh pengguna sebelum masuk ke penyempurnaan dan pengodean penuh \cite{JAIC2025}, \cite{JSAI2026}. Pendekatan iteratif ini mempercepat penyelarasan antara pengembang dan pengguna, terutama ketika kebutuhan alur percakapan bot, pertanyaan klarifikasi, dan tampilan dasbor perlu disesuaikan berdasarkan masukan nyata dari staf \emph{IT support} dan karyawan \cite{JAIC2025}, \cite{JSAI2026}.
+
+Tahapan metode \emph{prototype} secara umum meliputi pengumpulan kebutuhan pengguna, perancangan dan pembuatan \emph{prototype} awal, evaluasi \emph{prototype} bersama pengguna, perbaikan rancangan secara iteratif, implementasi sistem penuh, pengujian, serta penggunaan sistem \cite{JAIC2025}, \cite{JSAI2026}. Penerapan metode \emph{prototype} pada pengembangan sistem informasi operasional perusahaan terbukti mempercepat penyelesaian sistem serta menekan ketidaksesuaian fitur terhadap kebutuhan lapangan \cite{JAIC2025}, \cite{JSAI2026}.
+
+\section{Metode Pengujian dan Ukuran Evaluasi}
+
+Evaluasi sistem mencakup pengujian fungsional perangkat lunak, pengujian statistik terhadap ketepatan triase LLM, serta pengujian penerimaan dan kegunaan oleh pengguna akhir.
+
+\subsection{\emph{Black Box Testing}}
+
+\emph{Black box testing} merupakan metode pengujian fungsional perangkat lunak yang memeriksa kesesuaian keluaran sistem terhadap spesifikasi masukan dan kebutuhan pengguna tanpa meninjau struktur kode internal \cite{Ilkom2026}, \cite{JATI2025}, \cite{JAIC2025}. Pengujian dilakukan dengan menyusun skenario kasus uji untuk setiap fitur utama, mulai dari alur pembuatan tiket melalui Telegram Bot, pengiriman notifikasi grup, koreksi hasil triase, hingga pembaruan status dan pelaporan pada dasbor web \cite{JATI2025}, \cite{JAIC2025}. Setiap skenario dinyatakan berhasil apabila perilaku aktual sistem sesuai dengan hasil yang diharapkan \cite{Ilkom2026}, \cite{JAIC2025}.
+
+\subsection{Akurasi, \emph{Macro}-F1, dan Kappa Berbobot}
+
+Pengujian ketepatan triase LLM terhadap penilaian pakar \emph{IT support} merupakan masalah klasifikasi multi-kelas yang terdiri atas label nominal (lima kategori gangguan) dan label ordinal berjenjang (dampak, urgensi, dan prioritas P1 sampai P4) \cite{Grandini2020}. Tiga ukuran statistik digunakan secara saling melengkapi, yaitu akurasi, \emph{macro}-F1, dan kappa berbobot.
+
+Akurasi (\emph{accuracy}) menyatakan proporsi prediksi yang tepat terhadap seluruh data uji \cite{Grandini2020}. Apabila $N$ menyatakan jumlah total sampel dan $\hat{y}_i = y_i$ menyatakan kecocokan label prediksi dengan label pakar, akurasi dirumuskan pada Persamaan (2.1):
+\begin{equation}
+  \text{Akurasi} = \frac{1}{N} \sum_{i=1}^{N} \mathbb{I}(\hat{y}_i = y_i)
+\end{equation}
+
+\emph{Macro}-F1 merupakan rata-rata aritmetika nilai $F_1$ dari seluruh $C$ kelas tanpa pembobotan jumlah sampel tiap kelas \cite{Grandini2020}, \cite{Takahashi2021}. Ukuran ini penting ketika distribusi kategori tiket tidak seimbang (misalnya permintaan instalasi aplikasi jauh lebih dominan daripada gangguan perangkat keras) agar kinerja pada kategori minoritas tetap terukur adil \cite{Grandini2020}, \cite{Takahashi2021}. Dengan $P_c$ sebagai \emph{precision} dan $R_c$ sebagai \emph{recall} pada kelas $c$, \emph{macro}-F1 dirumuskan pada Persamaan (2.2):
+\begin{equation}
+  \text{Macro-}F_1 = \frac{1}{C} \sum_{c=1}^{C} \frac{2 P_c R_c}{P_c + R_c}
+\end{equation}
+
+Kappa berbobot (\emph{weighted kappa}) merupakan ukuran kesepakatan terkoreksi peluang yang memperhitungkan jarak ketidakcocokan antarlabel pada skala ordinal \cite{Yilmaz2023}, \cite{Dettori2020}. Pada variabel berurutan seperti prioritas P1 sampai P4, kesalahan klasifikasi antara P1 dan P4 jauh lebih berat daripada kesalahan antara P1 dan P2 sehingga pembobotan jarak lebih informatif dibandingkan akurasi semata \cite{Yilmaz2023}. Dengan $O_{ij}$ sebagai proporsi amatan, $E_{ij}$ sebagai proporsi harapan akibat peluang, dan $w_{ij}$ sebagai bobot ketidakcocokan antarkelas $i$ dan $j$, kappa berbobot dirumuskan pada Persamaan (2.3) \cite{Yilmaz2023}:
+\begin{equation}
+  \kappa_w = 1 - \frac{\sum_{i,j} w_{ij} O_{ij}}{\sum_{i,j} w_{ij} E_{ij}}
+\end{equation}
+
+Penggunaan statistik kappa juga perlu memperhatikan sifat sensitivitasnya terhadap ketimpangan prevalensi kelas (\emph{kappa paradox}), yaitu kondisi ketika nilai kappa tampak rendah meskipun persentase kesepakatan mentah tinggi \cite{Dettori2020}. Oleh karena itu, kappa berbobot dilaporkan berdampingan dengan akurasi, \emph{macro}-F1, serta nilai kesepakatan antarpakar (\emph{inter-rater agreement}) sebagai batas atas acuan \cite{Yilmaz2023}, \cite{Dettori2020}.
+
+\subsection{\emph{User Acceptance Testing} (UAT) dan \emph{System Usability Scale} (SUS)}
+
+\emph{User Acceptance Testing} (UAT) merupakan pengujian yang melibatkan pengguna akhir secara langsung pada skenario operasional nyata untuk memastikan sistem memenuhi kebutuhan bisnis dan layak diterapkan \cite{JSAI2026UAT}. Pada penelitian ini, UAT menilai penerimaan karyawan sebagai pelapor di Telegram, staf \emph{IT support} sebagai pengelola tiket, serta Kabag/Manager IT sebagai pemantau laporan.
+
+\emph{System Usability Scale} (SUS) merupakan kuesioner baku berisi sepuluh pernyataan berskala Likert 1 (sangat tidak setuju) sampai 5 (sangat setuju) untuk mengukur persepsi kegunaan sistem secara cepat dan andal \cite{JSAI2026}, \cite{Lewis2018}, \cite{JTT2026}. Pernyataan bernomor ganjil (1, 3, 5, 7, 9) bersifat positif sehingga berkontribusi $x_i - 1$, sedangkan pernyataan bernomor genap (2, 4, 6, 8, 10) bersifat negatif sehingga berkontribusi $5 - x_i$ \cite{Lewis2018}. Total kontribusi dikalikan 2,5 untuk memperoleh skor pada rentang 0 sampai 100 sebagaimana dirumuskan pada Persamaan (2.4) \cite{Lewis2018}:
+\begin{equation}
+  \text{SUS} = 2{,}5 \times \left[ \sum_{i \in \{1,3,5,7,9\}} (x_i - 1) + \sum_{i \in \{2,4,6,8,10\}} (5 - x_i) \right]
+\end{equation}
+
+Berdasarkan tinjauan normatif SUS oleh Lewis \cite{Lewis2018}, skor 68 merupakan nilai median (persentil ke-50) acuan kegunaan rata-rata dari berbagai sistem yang pernah dievaluasi. Skor di atas 68 menunjukkan kegunaan di atas rata-rata, sedangkan skor melampaui 80,3 umumnya masuk kategori sangat baik (\emph{excellent}) \cite{JSAI2026}, \cite{JSAI2026UAT}, \cite{Lewis2018}. Gabungan UAT dan SUS memberikan bukti penerimaan fungsional sekaligus kemudahan penggunaan sistem dari sudut pandang pengguna PT XYZ \cite{JSAI2026UAT}, \cite{JTT2026}.
+
