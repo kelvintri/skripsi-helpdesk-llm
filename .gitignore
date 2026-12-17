@@ -8,5 +8,12 @@ __pycache__/
 
 # OS and Office temporary/lock files
 ~$*.docx
+~$*.xlsx
 .DS_Store
 Thumbs.db
+
+# Local private WhatsApp dataset/redaction files (keep outside repo, ignore defensively)
+wa-data/
+custom_redact.json
+_private_chat_map.json
+_curation_decisions.json
