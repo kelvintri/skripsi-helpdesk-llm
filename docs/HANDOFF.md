@@ -57,12 +57,20 @@ Seluruh keputusan berikut sudah disepakati lewat sesi `/grill-me`:
 ## 4. Progres & urutan eksekusi aplikasi
 
 1. **[SELESAI — commit `a3e4385`] Fase 1 (Fondasi, DB, dan domain).**
-   - Scaffold `web/` (TanStack Start + Nitro + Tailwind v4 + shadcn/ui `button`/`badge`/`card` + `docker-compose.yml` + `.env.example` + `vitest.config.ts`).
-   - Skema Drizzle lengkap 12 tabel di `web/src/db/schema.ts` + migrasi SQL awal `web/drizzle/0000_military_captain_marvel.sql` (`user`, `session`, `account`, `verification`, `invitations`, `telegram_reporters`, `triage_sessions`, `ticket_sequences`, `tickets`, `triage_snapshots`, `ticket_corrections`, `system_error_logs`; ID Telegram memakai `varchar(32)` agar aman serialisasi JSON/RPC).
+   - Scaffold `web/` (TanStack Start + Nitro + Tailwind v4 + shadcn/ui + `docker-compose.yml` + `.env.example` + `vitest.config.ts`).
+   - Skema Drizzle lengkap 12 tabel di `web/src/db/schema.ts` + migrasi SQL awal `web/drizzle/0000_military_captain_marvel.sql`.
    - Konfigurasi Better Auth (`web/src/lib/auth.ts`, `auth-client.ts`, route `/api/auth/$`) + `web/src/db/seed.ts` + `web/src/db/ticket-sequence.ts`.
-   - Domain & aturan deterministik (`web/src/domain/triage.ts`, `ticket.ts`) + **21/21 unit test Vitest lulus**, `pnpm typecheck` 0 galat, `pnpm build` berhasil.
-2. **[BERIKUTNYA] Persiapan lokal PC rumah & Fase 2 (Mesin triase Gemini dan Telegram webhook).**
-   - Jalankan di PC rumah: `cd web`, `pnpm install`, salin `.env.example` -> `.env`, nyalakan Postgres (`docker compose up -d` atau Postgres lokal), lalu `pnpm db:migrate` dan `pnpm db:seed`.
-   - Implementasikan modul triase `@google/genai` (pakai *prompt* modular Bab III Subbab 3.5.3 + contoh *few-shot* dari `dev_prompt.csv`) + retry + fallback manual `P3`, *state machine* percakapan klarifikasi maksimal 2 putaran, endpoint `POST /api/telegram/webhook` dengan verifikasi `X-Telegram-Bot-Api-Secret-Token`, notifikasi grup IT, notifikasi perubahan status, dan skrip `pnpm telegram:dev`.
-3. **Fase 3 (Dasbor web *IT Support* dan Kabag/Manager IT).** Login Better Auth + guard peran, antrean tiket berfilter prioritas/kategori/status, halaman detail tiket + riwayat klarifikasi + formulir koreksi triase dengan hitung ulang ITIL dan log audit, manajemen undangan Telegram, manajemen akun pengguna, serta halaman laporan + ekspor CSV.
-4. **Fase 4 (Kesiapan deploy Coolify, uji *black box*, dan uji luring 200 sampel).** `web/Dockerfile`, *health check* endpoint, verifikasi seluruh skenario `BB-01` sampai `BB-12`, serta eksekusi uji luring 200 sampel WA terhadap `ground_truth_200.csv`.
+   - Domain & aturan deterministik (`web/src/domain/triage.ts`, `ticket.ts`) + 21/21 unit test Vitest lulus.
+2. **[SELESAI — commit `04b9dd7`] Fase 2 (Mesin triase Gemini dan Telegram webhook).**
+   - Modul triase `@google/genai` (`web/src/server/triage/prompt.ts`, `gemini-client.ts`, `triage-service.ts`) dengan *prompt* modular Bab III Subbab 3.5.3, skema JSON 7 bidang Tabel 3.4, *timeout*, retry terbatas, dan fallback manual `P3`.
+   - Integrasi Telegram Bot (`web/src/server/telegram/telegram-api.ts`, `telegram-messages.ts`, `invitation-service.ts`, `webhook-handler.ts`), endpoint `POST /api/telegram/webhook` dengan verifikasi `X-Telegram-Bot-Api-Secret-Token`, notifikasi grup IT (`[TIKET BARU]` / `[TRIASE MANUAL]`), notifikasi perubahan status ke pelapor, dan skrip dev `pnpm telegram:dev` (`web/scripts/telegram-dev.ts`).
+3. **[SELESAI — commit `f0aa9c1`] Fase 3 (Dasbor web *IT Support* dan Kabag/Manager IT).**
+   - Autentikasi `/login` Better Auth, layout responsif `AppShell` dengan guard sesi & peran (`/_app`), antrean tiket `/tickets` berfilter prioritas/kategori/status/mode triase + pencarian, detail tiket `/tickets/$ticketId` dengan perbandingan snapshot pesan pertama vs pascaklarifikasi, transkrip chat, koreksi triase deterministik ITIL 4 + audit log, serta pembaruan status + notifikasi Telegram.
+   - Manajemen undangan Telegram `/invitations` (`single_user` & `location_shared` + daftar pelapor), manajemen pengguna web `/users` khusus `manager_it` (pencabutan sesi atomik saat deaktivasi + proteksi `403` bagi `it_support`), dan laporan layanan `/reports` + ekspor CSV UTF-8 BOM berpasangan `/api/reports/export`.
+4. **[SELESAI] Fase 4 (Kesiapan deploy Coolify & verifikasi *black box* `BB-01`–`BB-12`).**
+   - `web/Dockerfile` (multi-stage `node:24-alpine` + `pnpm@11.22.0` + non-root `USER node` + `HEALTHCHECK`), `web/.dockerignore`, dan endpoint `GET /api/health` (cek koneksi PostgreSQL).
+   - Suite uji *black box* 1-to-1 `BB-01` sampai `BB-12` (`web/src/test/blackbox.test.ts`), total **8/8 file uji, 75/75 test Vitest lulus** terhadap PostgreSQL lokal, `pnpm typecheck` 0 galat, `pnpm build` lulus, dan verifikasi visual langsung di browser produksi `http://localhost:3000` (0 console error, 0 HTTP 4xx/5xx, RBAC 403 terverifikasi).
+5. **[LANGKAH BERIKUTNYA UNTUK PENULIS]**
+   - Tinjau commit lokal baru di `main` lalu `git push origin main` bila sudah sesuai.
+   - Isi kredensial nyata `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, dan `TELEGRAM_IT_GROUP_ID` pada `web/.env` (lokal) atau variabel lingkungan Coolify, lalu uji percakapan bot nyata memakai `pnpm dev` + `pnpm telegram:dev`.
+   - Selesaikan konsensus 32 baris pada `lembar-konsensus.xlsx`, jalankan `wa_eval_agreement.py --finalize` untuk membentuk `ground_truth_200.csv`, lalu susun & jalankan skrip uji luring 200 sampel memakai modul `web/src/server/triage/` yang sudah identik dengan produksi.

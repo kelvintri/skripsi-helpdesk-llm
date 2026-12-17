@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppInvitationsRouteImport } from './routes/_app.invitations'
 import { Route as AppReportsRouteImport } from './routes/_app.reports'
 import { Route as AppUsersRouteImport } from './routes/_app.users'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AppTicketsIndexRouteImport } from './routes/_app.tickets.index'
 import { Route as AppTicketsTicketIdRouteImport } from './routes/_app.tickets.$ticketId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -50,6 +51,11 @@ const AppUsersRoute = AppUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppTicketsIndexRoute = AppTicketsIndexRouteImport.update({
   id: '/tickets/',
   path: '/tickets/',
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/invitations': typeof AppInvitationsRoute
   '/reports': typeof AppReportsRoute
   '/users': typeof AppUsersRoute
+  '/api/health': typeof ApiHealthRoute
   '/tickets/$ticketId': typeof AppTicketsTicketIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/reports/export': typeof ApiReportsExportRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/invitations': typeof AppInvitationsRoute
   '/reports': typeof AppReportsRoute
   '/users': typeof AppUsersRoute
+  '/api/health': typeof ApiHealthRoute
   '/tickets/$ticketId': typeof AppTicketsTicketIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/reports/export': typeof ApiReportsExportRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/_app/invitations': typeof AppInvitationsRoute
   '/_app/reports': typeof AppReportsRoute
   '/_app/users': typeof AppUsersRoute
+  '/api/health': typeof ApiHealthRoute
   '/_app/tickets/$ticketId': typeof AppTicketsTicketIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/reports/export': typeof ApiReportsExportRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
     | '/invitations'
     | '/reports'
     | '/users'
+    | '/api/health'
     | '/tickets/$ticketId'
     | '/api/auth/$'
     | '/api/reports/export'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
     | '/invitations'
     | '/reports'
     | '/users'
+    | '/api/health'
     | '/tickets/$ticketId'
     | '/api/auth/$'
     | '/api/reports/export'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
     | '/_app/invitations'
     | '/_app/reports'
     | '/_app/users'
+    | '/api/health'
     | '/_app/tickets/$ticketId'
     | '/api/auth/$'
     | '/api/reports/export'
@@ -158,6 +170,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiReportsExportRoute: typeof ApiReportsExportRoute
   ApiTelegramWebhookRoute: typeof ApiTelegramWebhookRoute
@@ -206,6 +219,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/users'
       preLoaderRoute: typeof AppUsersRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/tickets/': {
       id: '/_app/tickets/'
@@ -267,6 +287,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  ApiHealthRoute: ApiHealthRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiReportsExportRoute: ApiReportsExportRoute,
   ApiTelegramWebhookRoute: ApiTelegramWebhookRoute,

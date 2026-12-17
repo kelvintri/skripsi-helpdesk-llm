@@ -476,7 +476,7 @@ function TicketQueuePage() {
                 <TableRow>
                   <TableHead>Kode Tiket</TableHead>
                   <TableHead>Prioritas</TableHead>
-                  <TableHead className="min-w-64">Ringkasan Masalah</TableHead>
+                  <TableHead className="min-w-44">Ringkasan Masalah</TableHead>
                   <TableHead>Kategori</TableHead>
                   <TableHead>Pelapor &amp; Lokasi</TableHead>
                   <TableHead>Status</TableHead>
@@ -543,7 +543,7 @@ function TicketQueuePage() {
                       <StatusBadge status={item.status} />
                     </TableCell>
 
-                    <TableCell className="whitespace-nowrap text-xs text-slate-600">
+                    <TableCell className="px-2.5 py-2.5 whitespace-nowrap text-xs text-slate-600">
                       {formatDateTimeId(item.createdAt)}
                     </TableCell>
                   </TableRow>
