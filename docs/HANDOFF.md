@@ -1,6 +1,6 @@
-# Konteks Handoff Proyek (Lanjut di PC Rumah)
+# Konteks Handoff Proyek (Lanjut di Laptop Kantor)
 
-Dokumen ini menyimpan status terkini repositori dan seluruh keputusan rancangan aplikasi yang sudah disepakati (terakhir diperbarui **17 Desember 2026**) agar sesi berikutnya di PC rumah dapat langsung melanjutkan **Fase 2** tanpa mengulang diskusi arsitektur maupun data.
+Dokumen ini menyimpan status terkini repositori dan seluruh keputusan rancangan aplikasi yang sudah disepakati (terakhir diperbarui **18 Desember 2026**) agar sesi berikutnya di laptop kantor dapat langsung melanjutkan uji operasional bot Telegram/Gemini, penyempurnaan *few-shot* dari `dev_prompt.csv`, konsensus dan uji luring 200 sampel WA, serta deploy Coolify tanpa mengulang konteks.
 
 ## 1. Status proposal saat ini
 
@@ -67,10 +67,22 @@ Seluruh keputusan berikut sudah disepakati lewat sesi `/grill-me`:
 3. **[SELESAI — commit `f0aa9c1`] Fase 3 (Dasbor web *IT Support* dan Kabag/Manager IT).**
    - Autentikasi `/login` Better Auth, layout responsif `AppShell` dengan guard sesi & peran (`/_app`), antrean tiket `/tickets` berfilter prioritas/kategori/status/mode triase + pencarian, detail tiket `/tickets/$ticketId` dengan perbandingan snapshot pesan pertama vs pascaklarifikasi, transkrip chat, koreksi triase deterministik ITIL 4 + audit log, serta pembaruan status + notifikasi Telegram.
    - Manajemen undangan Telegram `/invitations` (`single_user` & `location_shared` + daftar pelapor), manajemen pengguna web `/users` khusus `manager_it` (pencabutan sesi atomik saat deaktivasi + proteksi `403` bagi `it_support`), dan laporan layanan `/reports` + ekspor CSV UTF-8 BOM berpasangan `/api/reports/export`.
-4. **[SELESAI] Fase 4 (Kesiapan deploy Coolify & verifikasi *black box* `BB-01`–`BB-12`).**
+4. **[SELESAI — commit `31c3c36`] Fase 4 (Kesiapan deploy Coolify & verifikasi *black box* `BB-01`–`BB-12`).**
    - `web/Dockerfile` (multi-stage `node:24-alpine` + `pnpm@11.22.0` + non-root `USER node` + `HEALTHCHECK`), `web/.dockerignore`, dan endpoint `GET /api/health` (cek koneksi PostgreSQL).
-   - Suite uji *black box* 1-to-1 `BB-01` sampai `BB-12` (`web/src/test/blackbox.test.ts`), total **8/8 file uji, 75/75 test Vitest lulus** terhadap PostgreSQL lokal, `pnpm typecheck` 0 galat, `pnpm build` lulus, dan verifikasi visual langsung di browser produksi `http://localhost:3000` (0 console error, 0 HTTP 4xx/5xx, RBAC 403 terverifikasi).
-5. **[LANGKAH BERIKUTNYA UNTUK PENULIS]**
-   - Tinjau commit lokal baru di `main` lalu `git push origin main` bila sudah sesuai.
-   - Isi kredensial nyata `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, dan `TELEGRAM_IT_GROUP_ID` pada `web/.env` (lokal) atau variabel lingkungan Coolify, lalu uji percakapan bot nyata memakai `pnpm dev` + `pnpm telegram:dev`.
-   - Selesaikan konsensus 32 baris pada `lembar-konsensus.xlsx`, jalankan `wa_eval_agreement.py --finalize` untuk membentuk `ground_truth_200.csv`, lalu susun & jalankan skrip uji luring 200 sampel memakai modul `web/src/server/triage/` yang sudah identik dengan produksi.
+   - Suite uji *black box* 1-to-1 `BB-01` sampai `BB-12` (`web/src/test/blackbox.test.ts`), total **8/8 file uji, 75/75 test Vitest lulus** terhadap PostgreSQL lokal, `pnpm typecheck` 0 galat, `pnpm build` lulus, dan verifikasi visual langsung di browser produksi `http://localhost:3000` (0 console error, 0 HTTP 4xx/5xx, RBAC 403 terverifikasi, sidebar sticky `h-screen` dan kolom tabel `/tickets` bersih di `1280x800`).
+
+## 5. Panduan cepat lanjut di Laptop Kantor
+
+1. **Sinkronisasi repositori dan dependensi:**
+   - Jalankan `git pull origin main`, lalu `cd web && pnpm install` (catatan: `web/pnpm-workspace.yaml` sudah mengatur `minimumReleaseAge: 0` dan `allowBuilds.protobufjs: false` agar kompatibel dengan pnpm 11).
+   - Pastikan `web/.env` sudah terisi `DATABASE_URL` PostgreSQL kantor, `BETTER_AUTH_SECRET`, serta kredensial nyata `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, dan `TELEGRAM_IT_GROUP_ID`.
+   - Verifikasi lokal cepat: `pnpm db:migrate`, `pnpm db:seed` (atau `pnpm db:seed -- --demo` untuk data contoh), lalu `pnpm typecheck && pnpm test` (target: 8/8 file, 75/75 lulus).
+2. **Uji langsung bot Telegram dan Gemini API:**
+   - Jalankan `pnpm dev` pada terminal 1 dan `pnpm telegram:dev` pada terminal 2.
+   - Masuk dasbor (`http://localhost:3000/login`), buat *invitation link* di `/invitations`, buka tautan di Telegram HP, uji alur laporan lengkap, laporan ambigu (klarifikasi maks. 2 putaran), konfirmasi draf, notifikasi grup IT, koreksi triase, serta pembaruan status.
+3. **Kalibrasi *prompt* pada `dev_prompt.csv` dan uji luring 200 sampel WA (khusus laptop kantor):**
+   - Catatan penting: saat Fase 2 dibangun di PC rumah, berkas `dev_prompt.csv` tidak ada di PC rumah sehingga 5 contoh *few-shot* di `web/src/server/triage/prompt.ts` disusun dari rubrik Tabel 3.2 dan 3.3 Bab III. Di laptop kantor, silakan selaraskan atau kalibrasi *few-shot* memakai 30 sampel `dev_prompt.csv` (tetap **nol** kebocoran dari `test_200.csv`).
+   - Selesaikan diskusi konsensus **32 baris berbeda** pada `lembar-konsensus.xlsx` bersama Pakar 2, lalu jalankan `python scripts/wa/wa_eval_agreement.py --finalize` untuk membentuk `ground_truth_200.csv`.
+   - Bangun skrip CLI evaluasi luring (misalnya `web/scripts/eval-triage.ts`) yang mengimpor langsung `runGeminiTriage` dari `web/src/server/triage/triage-service.ts` agar uji luring 200 sampel memakai *prompt*, skema JSON 7 bidang, dan matriks ITIL 4 yang 100% identik dengan aplikasi produksi.
+4. **Deploy produksi ke VPS via Coolify:**
+   - Setel Base Directory `/web`, Build Pack `Dockerfile`, port `3000`, health check `/api/health`, isi seluruh env produksi (`BETTER_AUTH_URL` HTTPS, `DATABASE_URL`, `GEMINI_API_KEY`, kredensial Telegram), jalankan `pnpm db:migrate` + `pnpm db:seed`, lalu daftarkan webhook HTTPS Telegram (`setWebhook` dengan `secret_token` sama dengan `TELEGRAM_WEBHOOK_SECRET`).
