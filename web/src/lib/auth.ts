@@ -7,7 +7,11 @@ import { eq } from 'drizzle-orm'
 import { db } from '#/db'
 import * as schema from '#/db/schema'
 
+const appBaseUrl = process.env.BETTER_AUTH_URL?.trim()
+
 export const auth = betterAuth({
+  baseURL: appBaseUrl || undefined,
+  trustedOrigins: appBaseUrl ? [appBaseUrl] : undefined,
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema,

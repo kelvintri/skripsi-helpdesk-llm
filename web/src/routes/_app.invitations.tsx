@@ -518,7 +518,7 @@ function InvitationsPage() {
                   const copyId = `invite-${item.id}`
                   return (
                     <TableRow key={item.id}>
-                      <TableCell className="font-mono text-xs font-semibold text-slate-900">
+                      <TableCell className="whitespace-nowrap font-mono text-xs font-semibold text-slate-900">
                         {item.code}
                       </TableCell>
                       <TableCell>

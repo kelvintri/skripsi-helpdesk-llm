@@ -9,6 +9,7 @@
     "dev": "vite dev --port 3000",
     "generate-routes": "vite build",
     "build": "vite build",
+    "build:ops": "node scripts/build-ops.mjs",
     "start": "node .output/server/index.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
@@ -21,6 +22,7 @@
     "db:seed": "tsx src/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "telegram:dev": "tsx scripts/telegram-dev.ts",
+    "telegram:webhook": "tsx scripts/register-webhook.ts",
     "eval:triage": "tsx scripts/eval-triage.ts"
   },
   "dependencies": {
@@ -55,6 +57,7 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.1",
     "dotenv": "^17.3.1",
+    "esbuild": "^0.28.2",
     "tsx": "^4.21.0",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
