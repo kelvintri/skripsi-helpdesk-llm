@@ -53,15 +53,33 @@ describe('Prompt Modular & Skema Terstruktur Gemini (Bab III Subbab 3.5.3)', () 
       expect(instruction).toContain(level)
     }
 
-    // Pastikan setiap contoh JSON few-shot pada prompt lolos skema Zod 7 bidang Tabel 3.4.
     const jsonLines = instruction
       .split('\n')
       .filter((line) => line.startsWith('{"kategori":'))
-    expect(jsonLines.length).toBeGreaterThanOrEqual(4)
+    expect(jsonLines).toHaveLength(6)
+    expect(instruction.length).toBeLessThan(9000)
+    expect(instruction).toContain('"tiang"')
+    expect(instruction).toContain('"nggih"')
+
+    const seenKategori = new Set<string>()
+    const seenDampak = new Set<string>()
+    const seenUrgensi = new Set<string>()
 
     for (const line of jsonLines) {
-      const parsed: unknown = JSON.parse(line)
-      expect(llmTriageOutputSchema.safeParse(parsed).success).toBe(true)
+      const parsed = llmTriageOutputSchema.parse(JSON.parse(line))
+      seenKategori.add(parsed.kategori)
+      seenDampak.add(parsed.dampak)
+      seenUrgensi.add(parsed.urgensi)
+    }
+
+    for (const category of TICKET_CATEGORIES) {
+      expect(seenKategori.has(category)).toBe(true)
+    }
+    for (const level of IMPACT_LEVELS) {
+      expect(seenDampak.has(level)).toBe(true)
+    }
+    for (const level of URGENCY_LEVELS) {
+      expect(seenUrgensi.has(level)).toBe(true)
     }
   })
 
