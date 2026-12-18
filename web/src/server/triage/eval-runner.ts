@@ -43,6 +43,7 @@ export interface RunOfflineEvalOptions {
   limit?: number
   concurrency?: number
   delayMs?: number
+  timeoutMs?: number
   model?: string
   apiKey?: string
   runner?: TriageRunner
@@ -393,6 +394,7 @@ export async function runOfflineEval(
         : {
             model: modelName,
             apiKey: options.apiKey,
+            timeoutMs: options.timeoutMs,
           },
     )
 

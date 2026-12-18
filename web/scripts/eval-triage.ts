@@ -15,6 +15,7 @@ interface CliArgs {
   limit?: number
   concurrency: number
   delayMs: number
+  timeoutMs?: number
   model?: string
 }
 
@@ -34,6 +35,7 @@ Opsi:
   --limit <N>          Batasi jumlah baris pertama yang dievaluasi
   --concurrency <N>    Jumlah permintaan paralel (bawaan: 2)
   --delay-ms <ms>      Jeda antar permintaan per worker dalam ms (bawaan: 300)
+  --timeout-ms <ms>    Batas waktu per permintaan Gemini dalam ms (bawaan: GEMINI_TIMEOUT_MS atau 15000)
   --model <nama>       Override model Gemini (bawaan: GEMINI_MODEL atau gemini-3.5-flash-lite)
   --help, -h           Tampilkan bantuan ini
 `)
@@ -48,6 +50,7 @@ function parseCliArgs(argv: readonly string[]): CliArgs {
   let limit: number | undefined
   let concurrency = 2
   let delayMs = 300
+  let timeoutMs: number | undefined
   let model: string | undefined
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -84,6 +87,11 @@ function parseCliArgs(argv: readonly string[]): CliArgs {
       if (!Number.isInteger(delayMs) || delayMs < 0) {
         throw new Error('--delay-ms harus bilangan bulat >= 0')
       }
+    } else if (arg === '--timeout-ms') {
+      timeoutMs = Number(argv[++i])
+      if (!Number.isInteger(timeoutMs) || timeoutMs < 1000) {
+        throw new Error('--timeout-ms harus bilangan bulat >= 1000')
+      }
     } else if (arg === '--model') {
       model = argv[++i]
     } else if (arg === '--') {
@@ -112,6 +120,7 @@ function parseCliArgs(argv: readonly string[]): CliArgs {
     limit,
     concurrency,
     delayMs,
+    timeoutMs,
     model,
   }
 }
@@ -134,6 +143,7 @@ async function main(): Promise<void> {
     limit: args.limit,
     concurrency: args.concurrency,
     delayMs: args.delayMs,
+    timeoutMs: args.timeoutMs,
     model: args.model,
     onProgress: (done, total, rec) => {
       const label =
