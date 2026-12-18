@@ -20,7 +20,7 @@ import type {
   TriageRunner,
 } from './types'
 
-const DEFAULT_MODEL = 'gemini-2.5-flash'
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite'
 const DEFAULT_TIMEOUT_MS = 15000
 const DEFAULT_MAX_RETRIES = 2
 

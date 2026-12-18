@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 const geminiEnvSchema = z.object({
   apiKey: z.string().trim().min(1, 'GEMINI_API_KEY belum diatur'),
-  model: z.string().trim().min(1).default('gemini-2.5-flash'),
+  model: z.string().trim().min(1).default('gemini-3.5-flash-lite'),
   timeoutMs: z.coerce.number().int().min(1000).max(60000).default(15000),
   maxRetries: z.coerce.number().int().min(0).max(3).default(2),
 })
@@ -23,7 +23,7 @@ export function getGeminiConfig(
 ): GeminiConfig {
   return geminiEnvSchema.parse({
     apiKey: env.GEMINI_API_KEY ?? '',
-    model: env.GEMINI_MODEL || 'gemini-2.5-flash',
+    model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     timeoutMs: env.GEMINI_TIMEOUT_MS || 15000,
     maxRetries: env.GEMINI_MAX_RETRIES || 2,
   })

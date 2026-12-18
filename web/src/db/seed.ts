@@ -307,7 +307,7 @@ async function main() {
           ticketId: tkt.id,
           stage: 'first_message',
           roundNumber: 0,
-          modelName: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+          modelName: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
           kategori: item.kategori,
           dampak: item.dampak,
           urgensi: item.urgensi,

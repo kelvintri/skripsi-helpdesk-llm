@@ -378,7 +378,7 @@ export async function runOfflineEval(
 
   const modelName = options.dryRun
     ? 'dry-run-mock'
-    : (options.model?.trim() || process.env.GEMINI_MODEL || 'gemini-2.5-flash')
+    : (options.model?.trim() || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite')
 
   const runner: TriageRunner =
     options.runner ??

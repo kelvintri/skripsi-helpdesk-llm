@@ -391,7 +391,7 @@ describe('Triage Service (createTriageRunner)', () => {
     expect(instantSleep).toHaveBeenNthCalledWith(2, 20)
     if (result.kind === 'fallback') {
       expect(result.errorCode).toBe('TIMEOUT')
-      expect(result.modelName).toBe('gemini-2.5-flash')
+      expect(result.modelName).toBe('gemini-3.5-flash-lite')
     }
     expect(logger.error).toHaveBeenCalledTimes(1)
   })

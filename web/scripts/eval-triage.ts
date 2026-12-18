@@ -34,7 +34,7 @@ Opsi:
   --limit <N>          Batasi jumlah baris pertama yang dievaluasi
   --concurrency <N>    Jumlah permintaan paralel (bawaan: 2)
   --delay-ms <ms>      Jeda antar permintaan per worker dalam ms (bawaan: 300)
-  --model <nama>       Override model Gemini (bawaan: GEMINI_MODEL atau gemini-2.5-flash)
+  --model <nama>       Override model Gemini (bawaan: GEMINI_MODEL atau gemini-3.5-flash-lite)
   --help, -h           Tampilkan bantuan ini
 `)
 }
