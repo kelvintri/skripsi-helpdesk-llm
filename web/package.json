@@ -20,7 +20,8 @@
     "db:pull": "drizzle-kit pull",
     "db:seed": "tsx src/db/seed.ts",
     "db:studio": "drizzle-kit studio",
-    "telegram:dev": "tsx scripts/telegram-dev.ts"
+    "telegram:dev": "tsx scripts/telegram-dev.ts",
+    "eval:triage": "tsx scripts/eval-triage.ts"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",
