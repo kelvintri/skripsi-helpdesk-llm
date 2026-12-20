@@ -123,7 +123,7 @@ def format_gantt_table_tex(caption, gantt: GanttTable, keys, unnumbered=False):
     # Cadangan 0,11 cm menjaga lebar total tabel (termasuk tabcolsep dan garis) tetap <= 13,90 cm di dalam textwidth 14 cm.
     overhead = 2 * total_cols * 0.053 + (total_cols + 1) * 0.014 + 0.11
     no_w = 0.60
-    week_w = 0.42
+    week_w = 0.48 if total_weeks <= 12 else 0.42
     keg_w = round(14.0 - overhead - no_w - total_weeks * week_w, 2)
     spec = (
         rf"|> {{\centering\arraybackslash}}p{{{no_w:.2f}cm}}"
@@ -134,12 +134,13 @@ def format_gantt_table_tex(caption, gantt: GanttTable, keys, unnumbered=False):
 
     cap_tex = inline(strip_table_prefix(caption), keys) if caption else ""
     cap_cmd = r"\caption*" if unnumbered else r"\caption"
-    row1 = (
-        rf"    \cellcolor{{gray!15}} & \cellcolor{{gray!15}} & "
-        rf"\multicolumn{{{total_weeks}}}{{c|}}{{\cellcolor{{gray!15}}\textbf{{\isian{{{escape(gantt.year)}}}}}}} \\ \cline{{3-{total_cols}}}"
+    year_hdrs = " & ".join(
+        rf"\multicolumn{{{span}}}{{c|}}{{\cellcolor{{gray!15}}\textbf{{{escape(yr)}}}}}"
+        for yr, span in gantt.year_spans
     )
+    row1 = rf"    \cellcolor{{gray!15}} & \cellcolor{{gray!15}} & {year_hdrs} \\ \cline{{3-{total_cols}}}"
     month_hdrs = " & ".join(
-        rf"\multicolumn{{{len(weeks)}}}{{c|}}{{\cellcolor{{gray!15}}\textbf{{\isian{{{escape(mname)}}}}}}}"
+        rf"\multicolumn{{{len(weeks)}}}{{c|}}{{\cellcolor{{gray!15}}\textbf{{{escape(mname)}}}}}"
         for mname, weeks in gantt.months
     )
     row2 = rf"    \cellcolor{{gray!15}} & \cellcolor{{gray!15}} & {month_hdrs} \\ \cline{{3-{total_cols}}}"

@@ -81,9 +81,9 @@ Pembangunan sistem informasi *helpdesk* berbasis web dan bot Telegram ini memadu
 
 TanStack Start merupakan kerangka kerja web *full-stack* berbasis React yang menyediakan perutean bertipe aman (*type-safe routing*), fungsi server (*server functions*), dan *server-side rendering* dalam satu proyek terpadu [28]. Seluruh logika aplikasi ditulis menggunakan TypeScript, yaitu superset JavaScript dengan sistem tipe statis yang mendeteksi ketidaksesuaian struktur data sejak tahap kompilasi [29]. Keduanya mempermudah berbagi definisi skema tiket dan keluaran terstruktur LLM antara titik akhir *webhook* Telegram, layanan Gemini API, dan dasbor web *IT support* [28], [29].
 
-### 2.8.2 PostgreSQL dan Drizzle ORM
+### 2.8.2 PostgreSQL, Drizzle ORM, dan Better Auth
 
-PostgreSQL merupakan sistem manajemen basis data relasional objek (*object-relational database management system*) bersifat *open-source* yang mendukung keutuhan transaksi ACID, relasi tabel ketat, serta tipe data JSON terstruktur [30]. Akses basis data dari aplikasi TypeScript dilakukan menggunakan Drizzle ORM, yaitu pustaka *Object-Relational Mapping* ringan berbasis skema TypeScript yang memetakan tabel dan kueri SQL secara bertipe aman tanpa mengorbankan kendali atas kueri relasional [31].
+PostgreSQL merupakan sistem manajemen basis data relasional objek (*object-relational database management system*) bersifat *open-source* yang mendukung keutuhan transaksi ACID, relasi tabel ketat, serta tipe data JSON terstruktur [30]. Akses basis data dari aplikasi TypeScript dilakukan menggunakan Drizzle ORM, yaitu pustaka *Object-Relational Mapping* ringan berbasis skema TypeScript yang memetakan tabel dan kueri SQL secara bertipe aman tanpa mengorbankan kendali atas kueri relasional [31]. Pengelolaan autentikasi dan sesi pengguna pada dasbor web menerapkan Better Auth yang terintegrasi langsung dengan basis data PostgreSQL melalui *adapter* Drizzle ORM sehingga kontrol peran tanpa registrasi publik serta pencabutan sesi akun nonaktif berjalan terpusat [43].
 
 ### 2.8.3 Antarmuka shadcn/ui dan Penerapan Coolify pada VPS
 
@@ -183,3 +183,4 @@ Berdasarkan tinjauan normatif SUS oleh Lewis [41], skor 68 merupakan nilai media
 [40] R. J. Wijayanti and S. D. Asri, "Evaluasi Sistem Informasi Distribusi Es Kristal Berbasis Web Menggunakan System Usability Scale (SUS) dan User Acceptance Testing (UAT)," *JSAI (Journal Scientific and Applied Informatics)*, vol. 9, no. 1, pp. 98-104, Jan. 2026, doi: 10.36085/jsai.v9i1.9748. `[JSAI2026UAT]`
 [41] J. R. Lewis, "The System Usability Scale: Past, Present, and Future," *International Journal of Human–Computer Interaction*, vol. 34, no. 7, pp. 577-590, Mar. 2018, doi: 10.1080/10447318.2018.1455307. `[Lewis2018]`
 [42] I. H. Aini, Y. A. Rindri, and M. S. Zain, "Evaluasi Usability Sistem Reservasi Ruang Kelas dan Laboratorium Berbasis Web dengan Pendekatan System Usability Scale," *Jurnal Teknologi Terpadu*, vol. 12, no. 1, pp. 165-172, Jul. 2026, doi: 10.54914/jtt.v12i1.2575. `[JTT2026]`
+[43] Better Auth, "Better Auth Documentation." [Online]. Available: https://www.better-auth.com/docs/introduction (diakses 20 Des. 2026). `[BetterAuthDocs]`

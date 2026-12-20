@@ -53,20 +53,20 @@ Batasan ruang lingkup penelitian ini ditetapkan sebagai berikut:
   \item Penelitian dilakukan pada layanan \emph{IT support} PT XYZ di \emph{head office}, dengan pelapor dari \emph{head office} dan \emph{site} proyek.
   \item Pengguna sistem terdiri atas tiga hak akses:
   \begin{enumerate}
-    \item Karyawan, sebagai pelapor yang membuat tiket dan memantau statusnya melalui Telegram Bot.
+    \item Karyawan, sebagai pelapor yang mengaktifkan akun pelapor melalui tautan undangan (\emph{invitation link}), membuat tiket, dan memantau status penanganan melalui Telegram Bot.
     \item \emph{IT Support}, yang menerima notifikasi di grup Telegram IT, menangani tiket melalui dasbor web, mengoreksi hasil triase bila perlu, dan mengubah status tiket.
     \item Kabag/\allowbreak{}Manager IT, yang memantau dasbor dan laporan tiket serta mengelola akun pengguna.
   \end{enumerate}
   \item Kategori laporan dibatasi pada \emph{software}, \emph{hardware}, jaringan, akun, dan \emph{printer}.
   \item LLM menentukan kategori, dampak, dan urgensi dari percakapan. Level prioritas P1 sampai P4 ditentukan sistem dari matriks dampak dan urgensi yang dirinci pada Bab III, bukan langsung oleh LLM.
-  \item Sistem mengajukan paling banyak \isian{2} pertanyaan klarifikasi per laporan, lalu menampilkan ringkasan tiket untuk dikonfirmasi pelapor sebelum tiket disimpan.
-  \item Model bahasa yang digunakan adalah Gemini melalui Gemini API pada tingkat layanan berbayar. Data percakapan tidak digunakan untuk melatih model, dan data riwayat yang dipakai sebagai data uji dianonimkan terlebih dahulu.
+  \item Sistem mengajukan paling banyak 2 pertanyaan klarifikasi per laporan, lalu menampilkan ringkasan tiket untuk dikonfirmasi pelapor sebelum tiket disimpan.
+  \item Model bahasa yang digunakan adalah gemini-3.5-flash-lite melalui Gemini API pada tingkat layanan berbayar (\emph{paid tier}). Data percakapan tidak digunakan untuk melatih model, dan data riwayat yang dipakai sebagai data uji dianonimkan terlebih dahulu.
   \item Hal yang tidak termasuk ruang lingkup penelitian ini adalah penjawaban atau penyelesaian masalah secara otomatis berbasis \emph{knowledge base}, tindakan langsung pada perangkat seperti instalasi aplikasi jarak jauh, integrasi WhatsApp, aplikasi \emph{mobile native}, dan manajemen aset TI.
-  \item Sistem menggunakan bahasa Indonesia dan dibangun dengan TanStack Start dan TypeScript, basis data PostgreSQL melalui Drizzle ORM, komponen antarmuka shadcn/\allowbreak{}ui, Telegram Bot API, dan Gemini API, serta diterapkan menggunakan Coolify pada VPS.
+  \item Sistem menggunakan bahasa Indonesia dan dibangun dengan TanStack Start dan TypeScript, basis data PostgreSQL melalui Drizzle ORM, autentikasi Better Auth, komponen antarmuka shadcn/\allowbreak{}ui, Telegram Bot API, dan Gemini API, serta diterapkan menggunakan Coolify pada VPS.
   \item Pengujian yang digunakan adalah:
   \begin{enumerate}
     \item \emph{Black box testing} untuk menguji fungsi sistem.
-    \item Uji kesesuaian triase terhadap penilaian dua \emph{IT support} (pakar) pada \isian{200} laporan riwayat WhatsApp yang telah dianonimkan.
+    \item Uji kesesuaian triase terhadap penilaian dua \emph{IT support} (pakar) pada 200 laporan riwayat WhatsApp yang telah dianonimkan, terpisah secara ketat (\emph{disjoint}) dari 30 sampel pengembangan \emph{prompt}.
     \item Uji pengaruh klarifikasi pada tiket masa uji coba, dengan membandingkan hasil triase dari pesan pertama dan hasil triase setelah klarifikasi terhadap penilaian pakar.
     \item UAT dan SUS dengan \isian{12} responden.
   \end{enumerate}

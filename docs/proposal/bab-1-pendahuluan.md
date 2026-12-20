@@ -49,18 +49,18 @@ Batasan ruang lingkup penelitian ini ditetapkan sebagai berikut:
 
 1. Penelitian dilakukan pada layanan *IT support* PT XYZ di *head office*, dengan pelapor dari *head office* dan *site* proyek.
 2. Pengguna sistem terdiri atas tiga hak akses:
-   a. Karyawan, sebagai pelapor yang membuat tiket dan memantau statusnya melalui Telegram Bot.
+   a. Karyawan, sebagai pelapor yang mengaktifkan akun pelapor melalui tautan undangan (*invitation link*), membuat tiket, dan memantau status penanganan melalui Telegram Bot.
    b. *IT Support*, yang menerima notifikasi di grup Telegram IT, menangani tiket melalui dasbor web, mengoreksi hasil triase bila perlu, dan mengubah status tiket.
    c. Kabag/Manager IT, yang memantau dasbor dan laporan tiket serta mengelola akun pengguna.
 3. Kategori laporan dibatasi pada *software*, *hardware*, jaringan, akun, dan *printer*.
 4. LLM menentukan kategori, dampak, dan urgensi dari percakapan. Level prioritas P1 sampai P4 ditentukan sistem dari matriks dampak dan urgensi yang dirinci pada Bab III, bukan langsung oleh LLM.
-5. Sistem mengajukan paling banyak {{2}} pertanyaan klarifikasi per laporan, lalu menampilkan ringkasan tiket untuk dikonfirmasi pelapor sebelum tiket disimpan.
-6. Model bahasa yang digunakan adalah Gemini melalui Gemini API pada tingkat layanan berbayar. Data percakapan tidak digunakan untuk melatih model, dan data riwayat yang dipakai sebagai data uji dianonimkan terlebih dahulu.
+5. Sistem mengajukan paling banyak 2 pertanyaan klarifikasi per laporan, lalu menampilkan ringkasan tiket untuk dikonfirmasi pelapor sebelum tiket disimpan.
+6. Model bahasa yang digunakan adalah gemini-3.5-flash-lite melalui Gemini API pada tingkat layanan berbayar (*paid tier*). Data percakapan tidak digunakan untuk melatih model, dan data riwayat yang dipakai sebagai data uji dianonimkan terlebih dahulu.
 7. Hal yang tidak termasuk ruang lingkup penelitian ini adalah penjawaban atau penyelesaian masalah secara otomatis berbasis *knowledge base*, tindakan langsung pada perangkat seperti instalasi aplikasi jarak jauh, integrasi WhatsApp, aplikasi *mobile native*, dan manajemen aset TI.
-8. Sistem menggunakan bahasa Indonesia dan dibangun dengan TanStack Start dan TypeScript, basis data PostgreSQL melalui Drizzle ORM, komponen antarmuka shadcn/ui, Telegram Bot API, dan Gemini API, serta diterapkan menggunakan Coolify pada VPS.
+8. Sistem menggunakan bahasa Indonesia dan dibangun dengan TanStack Start dan TypeScript, basis data PostgreSQL melalui Drizzle ORM, autentikasi Better Auth, komponen antarmuka shadcn/ui, Telegram Bot API, dan Gemini API, serta diterapkan menggunakan Coolify pada VPS.
 9. Pengujian yang digunakan adalah:
    a. *Black box testing* untuk menguji fungsi sistem.
-   b. Uji kesesuaian triase terhadap penilaian dua *IT support* (pakar) pada {{200}} laporan riwayat WhatsApp yang telah dianonimkan.
+   b. Uji kesesuaian triase terhadap penilaian dua *IT support* (pakar) pada 200 laporan riwayat WhatsApp yang telah dianonimkan, terpisah secara ketat (*disjoint*) dari 30 sampel pengembangan *prompt*.
    c. Uji pengaruh klarifikasi pada tiket masa uji coba, dengan membandingkan hasil triase dari pesan pertama dan hasil triase setelah klarifikasi terhadap penilaian pakar.
    d. UAT dan SUS dengan {{12}} responden.
 

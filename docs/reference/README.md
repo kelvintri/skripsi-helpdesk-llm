@@ -211,6 +211,8 @@ Dipakai untuk: Landasan teori teknologi pengembangan sistem (Bab 2.8).
    *Status:* tautan dicek (HTTP 200).
 56. **[CoolifyDocs]** Coolify, "Coolify Documentation." [Online]. Available: https://coolify.io/docs (diakses 16 Des. 2026).  
    *Status:* tautan dicek (HTTP 200).
+57. **[BetterAuthDocs]** Better Auth, "Better Auth Documentation." [Online]. Available: https://www.better-auth.com/docs/introduction (diakses 20 Des. 2026).  
+   *Status:* tautan dicek (HTTP 200).
 
 ## Peta pemakaian di proposal
 
@@ -219,6 +221,6 @@ Dipakai untuk: Landasan teori teknologi pengembangan sistem (Bab 2.8).
 | Bab 1, latar belakang | AXELOS2019, Sinkron2023, Ilkom2026, Susilo2026, Carroll2026, Brown2020, Kojima2022, Gilardi2023, Ji2023 |
 | Bab 2.1, state of the art | Susilo2026, Carroll2026, UBMK2024, ISSRE2024, ISMSIT2026, Sinkron2023, Ilkom2026, JIM2023, JINACS2024, Sisfotenika2026, Jutisi2024 |
 | Bab 2, landasan teori LLM | Zhao2023, Minaee2024, GeminiTeam2023, SMR2025, Andukuri2024, Zhang2024, ClarQ4LLM2026, Li2024, Karlovic2026, Alansari2026, GeminiStructuredOutput |
-| Bab 2, teori pendukung | AXELOS2019, TelegramBotAPI, GeminiAPIDocs, JAIC2025, Lewis2018, Yilmaz2023, Dettori2020, Takahashi2021, Grandini2020 |
-| Bab 3, rancangan evaluasi | Carroll2026, Gu2026, Karlovic2026, Yilmaz2023, Dettori2020, Takahashi2021, JSAI2026, JTT2026 |
+| Bab 2, teori pendukung | AXELOS2019, TelegramBotAPI, GeminiAPIDocs, TanStackStartDocs, TypeScriptDocs, PostgreSQLDocs, DrizzleORMDocs, BetterAuthDocs, ShadcnUIDocs, CoolifyDocs, JAIC2025, Lewis2018, Yilmaz2023, Dettori2020, Takahashi2021, Grandini2020 |
+| Bab 3, rancangan evaluasi | Carroll2026, Gu2026, Karlovic2026, Yilmaz2023, Dettori2020, Takahashi2021, JSAI2026, JTT2026, BetterAuthDocs |
 

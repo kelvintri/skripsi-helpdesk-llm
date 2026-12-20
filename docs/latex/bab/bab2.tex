@@ -102,9 +102,9 @@ Pembangunan sistem informasi \emph{helpdesk} berbasis web dan bot Telegram ini m
 
 TanStack Start merupakan kerangka kerja web \emph{full-stack} berbasis React yang menyediakan perutean bertipe aman (\emph{type-safe routing}), fungsi server (\emph{server functions}), dan \emph{server-side rendering} dalam satu proyek terpadu \cite{TanStackStartDocs}. Seluruh logika aplikasi ditulis menggunakan TypeScript, yaitu superset JavaScript dengan sistem tipe statis yang mendeteksi ketidaksesuaian struktur data sejak tahap kompilasi \cite{TypeScriptDocs}. Keduanya mempermudah berbagi definisi skema tiket dan keluaran terstruktur LLM antara titik akhir \emph{webhook} Telegram, layanan Gemini API, dan dasbor web \emph{IT support} \cite{TanStackStartDocs}, \cite{TypeScriptDocs}.
 
-\subsection{PostgreSQL dan Drizzle ORM}
+\subsection{PostgreSQL, Drizzle ORM, dan Better Auth}
 
-PostgreSQL merupakan sistem manajemen basis data relasional objek (\emph{object-relational database management system}) bersifat \emph{open-source} yang mendukung keutuhan transaksi ACID, relasi tabel ketat, serta tipe data JSON terstruktur \cite{PostgreSQLDocs}. Akses basis data dari aplikasi TypeScript dilakukan menggunakan Drizzle ORM, yaitu pustaka \emph{Object-Relational Mapping} ringan berbasis skema TypeScript yang memetakan tabel dan kueri SQL secara bertipe aman tanpa mengorbankan kendali atas kueri relasional \cite{DrizzleORMDocs}.
+PostgreSQL merupakan sistem manajemen basis data relasional objek (\emph{object-relational database management system}) bersifat \emph{open-source} yang mendukung keutuhan transaksi ACID, relasi tabel ketat, serta tipe data JSON terstruktur \cite{PostgreSQLDocs}. Akses basis data dari aplikasi TypeScript dilakukan menggunakan Drizzle ORM, yaitu pustaka \emph{Object-Relational Mapping} ringan berbasis skema TypeScript yang memetakan tabel dan kueri SQL secara bertipe aman tanpa mengorbankan kendali atas kueri relasional \cite{DrizzleORMDocs}. Pengelolaan autentikasi dan sesi pengguna pada dasbor web menerapkan Better Auth yang terintegrasi langsung dengan basis data PostgreSQL melalui \emph{adapter} Drizzle ORM sehingga kontrol peran tanpa registrasi publik serta pencabutan sesi akun nonaktif berjalan terpusat \cite{BetterAuthDocs}.
 
 \subsection{Antarmuka shadcn/\allowbreak{}ui dan Penerapan Coolify pada VPS}
 

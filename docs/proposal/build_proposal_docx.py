@@ -40,7 +40,7 @@ TEXT_REPLACEMENTS = {
     "Ketut Gus Oka Ciptahadi, S.Kom., M.Kom.": PEMBIMBING_UTAMA,
     "Gede Herdian Setiawan, S.Kom., M.T.": PEMBIMBING_PENDAMPING,
     "30 Mei 2024": f"[[tanggal]] {YEAR}",
-    "Wayan Evan Ada Munayana": "Penulis",
+    "Wayan Evan Ada Munayana": "Kelvin Triansyah",
 }
 
 INLINE = re.compile(r"(\*\*.+?\*\*(?!\*)|\[\[.+?\]\]|\{\{.+?\}\}|\$[^$\n]+?\$|`[^`\n]+?`|\*[^*\s][^*]*?\*)")
@@ -50,10 +50,11 @@ MONTH_NAMES = {
     "mei": "Mei", "jun": "Juni", "jul": "Juli", "agu": "Agustus",
     "sep": "September", "okt": "Oktober", "nov": "November", "des": "Desember",
 }
+MONTH_ORDER = {k: i + 1 for i, k in enumerate(MONTH_NAMES)}
 
 
 class GanttTable(NamedTuple):
-    year: str
+    year_spans: list[tuple[str, int]]
     months: list[tuple[str, list[str]]]
     rows: list[tuple[str, str, list[bool]]]
 
@@ -62,16 +63,30 @@ def parse_gantt_table(headers, rows, year=YEAR) -> GanttTable | None:
     if len(headers) < 6 or headers[0].strip().lower() != "no" or headers[1].strip().lower() != "kegiatan":
         return None
     months: list[tuple[str, list[str]]] = []
+    month_nums: list[int] = []
     for h in headers[2:]:
         m = re.fullmatch(r"([A-Za-z]+)\s+(\d+)", h.strip())
         if not m or m.group(1).lower() not in MONTH_NAMES:
             return None
-        month_name = MONTH_NAMES[m.group(1).lower()]
+        code = m.group(1).lower()
+        month_name = MONTH_NAMES[code]
         week = m.group(2)
         if months and months[-1][0] == month_name:
             months[-1][1].append(week)
         else:
             months.append((month_name, [week]))
+            month_nums.append(MONTH_ORDER[code])
+    end_year = int(year)
+    month_years = [end_year] * len(months)
+    for i in range(len(month_nums) - 2, -1, -1):
+        month_years[i] = month_years[i + 1] - (1 if month_nums[i] > month_nums[i + 1] else 0)
+    year_spans: list[tuple[str, int]] = []
+    for (_, weeks), yr in zip(months, month_years):
+        yr_str = str(yr)
+        if year_spans and year_spans[-1][0] == yr_str:
+            year_spans[-1] = (yr_str, year_spans[-1][1] + len(weeks))
+        else:
+            year_spans.append((yr_str, len(weeks)))
     n_weeks = len(headers) - 2
     parsed_rows: list[tuple[str, str, list[bool]]] = []
     for r in rows:
@@ -79,7 +94,7 @@ def parse_gantt_table(headers, rows, year=YEAR) -> GanttTable | None:
         keg = r[1].strip() if len(r) > 1 else ""
         active = [bool((r[ci] if ci < len(r) else "").strip()) for ci in range(2, 2 + n_weeks)]
         parsed_rows.append((no, keg, active))
-    return GanttTable(year=year, months=months, rows=parsed_rows)
+    return GanttTable(year_spans=year_spans, months=months, rows=parsed_rows)
 
 
 def is_likert_table(headers) -> bool:
@@ -629,11 +644,13 @@ def make_gantt_word_table(gantt: GanttTable, base_rpr):
             v_align="center", tight_lr=tight_lr,
         )
 
-    _add_table_row(tbl, [
+    row1 = [
         hdr_cell(no_w, "No", v_merge="restart"),
         hdr_cell(keg_w, "Kegiatan", v_merge="restart"),
-        hdr_cell(week_w * total_weeks, gantt.year, grid_span=total_weeks),
-    ], is_header=True)
+    ]
+    for yr, span in gantt.year_spans:
+        row1.append(hdr_cell(week_w * span, yr, grid_span=span))
+    _add_table_row(tbl, row1, is_header=True)
 
     row2 = [hdr_cell(no_w, "", v_merge="continue"), hdr_cell(keg_w, "", v_merge="continue")]
     for month_name, weeks in gantt.months:
@@ -836,7 +853,7 @@ def main():
             set_text(p, f"{PEMBIMBING_PENDAMPING} selaku Dosen Pembimbing Pendamping yang turut membimbing penulis "
                         f"selama menyusun Proposal Tugas Akhir;")
             extra = copy.deepcopy(p)
-            set_text(extra, "[[Nama Kabag/Manager IT]] selaku Kabag/Manager IT, rekan *IT support*, serta karyawan "
+            set_text(extra, "Bapak Ade Lukman Pramana, S.Kom. selaku Kabag/Manager IT, rekan *IT support*, serta karyawan "
                             "PT XYZ yang telah memberikan izin, data, dan dukungan selama penelitian; dan")
             p.addnext(extra)
         elif t.startswith("Semua teman dan berbagai pihak"):
@@ -846,15 +863,7 @@ def main():
 
     for t in body.iter(qn("w:t")):
         if t.text and "30 Mei 2024" in t.text:
-            t.text = t.text.replace("30 Mei 2024", f"[[bulan]] {YEAR}")
-            r = t.getparent()
-            rpr = r.find(qn("w:rPr"))
-            if rpr is None:
-                rpr = OxmlElement("w:rPr")
-                r.insert(0, rpr)
-            h = OxmlElement("w:highlight")
-            h.set(qn("w:val"), "yellow")
-            rpr.append(h)
+            t.text = t.text.replace("30 Mei 2024", "Desember 2026")
 
     def clear_after(anchor):
         nxt = anchor.getnext()
