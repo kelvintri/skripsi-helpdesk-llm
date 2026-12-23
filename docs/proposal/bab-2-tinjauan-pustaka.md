@@ -107,19 +107,25 @@ Evaluasi sistem mencakup pengujian fungsional perangkat lunak, pengujian statist
 
 Pengujian ketepatan triase LLM terhadap penilaian pakar *IT support* merupakan masalah klasifikasi multi-kelas yang terdiri atas label nominal (lima kategori gangguan) dan label ordinal berjenjang (dampak, urgensi, dan prioritas P1 sampai P4) [36]. Tiga ukuran statistik digunakan secara saling melengkapi, yaitu akurasi, *macro*-F1, dan kappa berbobot.
 
-Akurasi (*accuracy*) menyatakan proporsi prediksi yang tepat terhadap seluruh data uji [36]. Apabila $N$ menyatakan jumlah total sampel dan $\hat{y}_i = y_i$ menyatakan kecocokan label prediksi dengan label pakar, akurasi dirumuskan pada Persamaan (2.1):
+Akurasi (*accuracy*) menyatakan proporsi prediksi yang tepat terhadap seluruh data uji [36]. Apabila $N$ menyatakan jumlah total sampel dan $\hat{y}_i = y_i$ menyatakan kecocokan label prediksi dengan label pakar, akurasi dirumuskan pada Rumus 2.1:
+
+Formula: Rumus 2.1 Akurasi
 
 $$
 \text{Akurasi} = \frac{1}{N} \sum_{i=1}^{N} \mathbb{I}(\hat{y}_i = y_i)
 $$
 
-*Macro*-F1 merupakan rata-rata aritmetika nilai $F_1$ dari seluruh $C$ kelas tanpa pembobotan jumlah sampel tiap kelas [36], [37]. Ukuran ini penting ketika distribusi kategori tiket tidak seimbang (misalnya permintaan instalasi aplikasi jauh lebih dominan daripada gangguan perangkat keras) agar kinerja pada kategori minoritas tetap terukur adil [36], [37]. Dengan $P_c$ sebagai *precision* dan $R_c$ sebagai *recall* pada kelas $c$, *macro*-F1 dirumuskan pada Persamaan (2.2):
+*Macro*-F1 merupakan rata-rata aritmetika nilai $F_1$ dari seluruh $C$ kelas tanpa pembobotan jumlah sampel tiap kelas [36], [37]. Ukuran ini penting ketika distribusi kategori tiket tidak seimbang (misalnya permintaan instalasi aplikasi jauh lebih dominan daripada gangguan perangkat keras) agar kinerja pada kategori minoritas tetap terukur adil [36], [37]. Dengan $P_c$ sebagai *precision* dan $R_c$ sebagai *recall* pada kelas $c$, *macro*-F1 dirumuskan pada Rumus 2.2:
+
+Formula: Rumus 2.2 *Macro*-F1
 
 $$
 \text{Macro-}F_1 = \frac{1}{C} \sum_{c=1}^{C} \frac{2 P_c R_c}{P_c + R_c}
 $$
 
-Kappa berbobot (*weighted kappa*) merupakan ukuran kesepakatan terkoreksi peluang yang memperhitungkan jarak ketidakcocokan antarlabel pada skala ordinal [38], [39]. Pada variabel berurutan seperti prioritas P1 sampai P4, kesalahan klasifikasi antara P1 dan P4 jauh lebih berat daripada kesalahan antara P1 dan P2 sehingga pembobotan jarak lebih informatif dibandingkan akurasi semata [38]. Dengan $O_{ij}$ sebagai proporsi amatan, $E_{ij}$ sebagai proporsi harapan akibat peluang, dan $w_{ij}$ sebagai bobot ketidakcocokan antarkelas $i$ dan $j$, kappa berbobot dirumuskan pada Persamaan (2.3) [38]:
+Kappa berbobot (*weighted kappa*) merupakan ukuran kesepakatan terkoreksi peluang yang memperhitungkan jarak ketidakcocokan antarlabel pada skala ordinal [38], [39]. Pada variabel berurutan seperti prioritas P1 sampai P4, kesalahan klasifikasi antara P1 dan P4 jauh lebih berat daripada kesalahan antara P1 dan P2 sehingga pembobotan jarak lebih informatif dibandingkan akurasi semata [38]. Dengan $O_{ij}$ sebagai proporsi amatan, $E_{ij}$ sebagai proporsi harapan akibat peluang, dan $w_{ij}$ sebagai bobot ketidakcocokan antarkelas $i$ dan $j$, kappa berbobot dirumuskan pada Rumus 2.3 [38]:
+
+Formula: Rumus 2.3 Kappa Berbobot
 
 $$
 \kappa_w = 1 - \frac{\sum_{i,j} w_{ij} O_{ij}}{\sum_{i,j} w_{ij} E_{ij}}
@@ -131,7 +137,9 @@ Penggunaan statistik kappa juga perlu memperhatikan sifat sensitivitasnya terhad
 
 *User Acceptance Testing* (UAT) merupakan pengujian yang melibatkan pengguna akhir secara langsung pada skenario operasional nyata untuk memastikan sistem memenuhi kebutuhan bisnis dan layak diterapkan [40]. Pada penelitian ini, UAT menilai penerimaan karyawan sebagai pelapor di Telegram, staf *IT support* sebagai pengelola tiket, serta Kabag/Manager IT sebagai pemantau laporan.
 
-*System Usability Scale* (SUS) merupakan kuesioner baku berisi sepuluh pernyataan berskala Likert 1 (sangat tidak setuju) sampai 5 (sangat setuju) untuk mengukur persepsi kegunaan sistem secara cepat dan andal [35], [41], [42]. Pernyataan bernomor ganjil (1, 3, 5, 7, 9) bersifat positif sehingga berkontribusi $x_i - 1$, sedangkan pernyataan bernomor genap (2, 4, 6, 8, 10) bersifat negatif sehingga berkontribusi $5 - x_i$ [41]. Total kontribusi dikalikan 2,5 untuk memperoleh skor pada rentang 0 sampai 100 sebagaimana dirumuskan pada Persamaan (2.4) [41]:
+*System Usability Scale* (SUS) merupakan kuesioner baku berisi sepuluh pernyataan berskala Likert 1 (sangat tidak setuju) sampai 5 (sangat setuju) untuk mengukur persepsi kegunaan sistem secara cepat dan andal [35], [41], [42]. Pernyataan bernomor ganjil (1, 3, 5, 7, 9) bersifat positif sehingga berkontribusi $x_i - 1$, sedangkan pernyataan bernomor genap (2, 4, 6, 8, 10) bersifat negatif sehingga berkontribusi $5 - x_i$ [41]. Total kontribusi dikalikan 2,5 untuk memperoleh skor pada rentang 0 sampai 100 sebagaimana dirumuskan pada Rumus 2.4 [41]:
+
+Formula: Rumus 2.4 Skor *System Usability Scale* (SUS)
 
 $$
 \text{SUS} = 2{,}5 \times \left[ \sum_{i \in \{1,3,5,7,9\}} (x_i - 1) + \sum_{i \in \{2,4,6,8,10\}} (5 - x_i) \right]

@@ -4,9 +4,13 @@ Usage: python docs/proposal/build_proposal_docx.py
 The template keeps its styles, numbering, section breaks, and front matter. Chapter bodies are
 replaced with content from docs/proposal/bab-*.md. Text inside [[...]] is highlighted yellow.
 """
+import argparse
 import copy
+import os
 import re
 import struct
+import subprocess
+import sys
 from pathlib import Path
 from typing import NamedTuple
 
@@ -105,26 +109,418 @@ def is_likert_table(headers) -> bool:
     )
 
 
-def math_to_unicode(expr):
-    s = expr.strip()
-    s = s.replace("{,}", ",")
-    s = re.sub(r"\\text\{([^}]*)\}", r"\1", s)
-    s = re.sub(r"\\mathbb\{([^}]*)\}", r"\1", s)
-    s = re.sub(r"\\hat\{([a-zA-Z])\}", lambda m: m.group(1) + "\u0302", s)
-    repls = [
-        (r"\left[", "["), (r"\right]", "]"), (r"\left(", "("), (r"\right)", ")"),
-        (r"\times", "×"), (r"\kappa", "κ"), (r"\in", "∈"),
-        (r"\{", "\ue000"), (r"\}", "\ue001"), (r"\sum_", "∑_"), (r"\sum", "∑"),
-    ]
-    for old, new in repls:
-        s = s.replace(old, new)
-    for _ in range(3):
-        s = re.sub(r"\^\{([^{}]+)\}", r"^\1", s)
-        s = re.sub(r"_\{([^{}]+)\}", lambda m: f"_({m.group(1)})" if " " in m.group(1) else f"_{m.group(1)}", s)
-    for _ in range(3):
-        s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1) / (\2)", s)
-    s = s.replace("\ue000", "{").replace("\ue001", "}")
-    return re.sub(r"\s+", " ", s).strip()
+MATH_SYMBOLS = {
+    "times": "\u00d7", "cdot": "\u00b7", "pm": "\u00b1", "mp": "\u2213",
+    "in": "\u2208", "notin": "\u2209", "subset": "\u2282", "subseteq": "\u2286",
+    "cup": "\u222a", "cap": "\u2229", "to": "\u2192", "rightarrow": "\u2192",
+    "leq": "\u2264", "le": "\u2264", "geq": "\u2265", "ge": "\u2265",
+    "neq": "\u2260", "ne": "\u2260", "approx": "\u2248", "equiv": "\u2261",
+    "infty": "\u221e", "partial": "\u2202", "ldots": "\u2026", "dots": "\u2026",
+    "alpha": "\u03b1", "beta": "\u03b2", "gamma": "\u03b3", "delta": "\u03b4",
+    "epsilon": "\u03b5", "varepsilon": "\u03b5", "zeta": "\u03b6", "eta": "\u03b7",
+    "theta": "\u03b8", "iota": "\u03b9", "kappa": "\u03ba", "lambda": "\u03bb",
+    "mu": "\u03bc", "nu": "\u03bd", "xi": "\u03be", "pi": "\u03c0",
+    "rho": "\u03c1", "sigma": "\u03c3", "tau": "\u03c4", "upsilon": "\u03c5",
+    "phi": "\u03c6", "varphi": "\u03c6", "chi": "\u03c7", "psi": "\u03c8", "omega": "\u03c9",
+    "Gamma": "\u0393", "Delta": "\u0394", "Theta": "\u0398", "Lambda": "\u039b",
+    "Xi": "\u039e", "Pi": "\u03a0", "Sigma": "\u03a3", "Phi": "\u03a6",
+    "Psi": "\u03a8", "Omega": "\u03a9",
+}
+NARY_OPS = {"sum": "\u2211", "prod": "\u220f", "int": "\u222b"}
+ACCENT_CHARS = {"hat": "\u0302", "bar": "\u0304", "tilde": "\u0303", "vec": "\u20d7"}
+DOUBLE_STRUCK_SPECIAL = {
+    "C": "\u2102", "H": "\u210d", "N": "\u2115", "P": "\u2119",
+    "Q": "\u211a", "R": "\u211d", "Z": "\u2124",
+}
+
+
+def _to_double_struck(text):
+    out = []
+    for ch in text:
+        if ch in DOUBLE_STRUCK_SPECIAL:
+            out.append(DOUBLE_STRUCK_SPECIAL[ch])
+        elif "A" <= ch <= "Z":
+            out.append(chr(0x1D538 + ord(ch) - ord("A")))
+        elif "a" <= ch <= "z":
+            out.append(chr(0x1D552 + ord(ch) - ord("a")))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _omml_w_rpr(base_rpr, bold=False):
+    wrpr = OxmlElement("w:rPr")
+    rf = OxmlElement("w:rFonts")
+    for attr in ("w:ascii", "w:hAnsi", "w:cs"):
+        rf.set(qn(attr), "Cambria Math")
+    wrpr.append(rf)
+    if bold:
+        wrpr.append(OxmlElement("w:b"))
+        wrpr.append(OxmlElement("w:bCs"))
+    sz_val = None
+    if base_rpr is not None:
+        sz_el = base_rpr.find(qn("w:sz"))
+        if sz_el is not None:
+            sz_val = sz_el.get(qn("w:val"))
+    for sz_tag in ("w:sz", "w:szCs"):
+        el = OxmlElement(sz_tag)
+        el.set(qn("w:val"), sz_val or "22")
+        wrpr.append(el)
+    return wrpr
+
+
+def _omml_run(text, base_rpr=None, *, normal=False, plain=False, bold=False):
+    mr = OxmlElement("m:r")
+    if normal or plain:
+        mrpr = OxmlElement("m:rPr")
+        if normal:
+            mrpr.append(OxmlElement("m:nor"))
+        if plain:
+            sty = OxmlElement("m:sty")
+            sty.set(qn("m:val"), "p")
+            mrpr.append(sty)
+        mr.append(mrpr)
+    mr.append(_omml_w_rpr(base_rpr, bold=bold))
+    mt = OxmlElement("m:t")
+    mt.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    mt.text = text
+    mr.append(mt)
+    return mr
+
+
+def _omml_wrap(tag_name, nodes):
+    el = OxmlElement(tag_name)
+    for n in nodes:
+        el.append(n)
+    return el
+
+
+def _omml_delim(beg, end, inner_nodes):
+    d = OxmlElement("m:d")
+    dpr = OxmlElement("m:dPr")
+    if beg != "(":
+        bc = OxmlElement("m:begChr")
+        bc.set(qn("m:val"), beg)
+        dpr.append(bc)
+    if end != ")":
+        ec = OxmlElement("m:endChr")
+        ec.set(qn("m:val"), end)
+        dpr.append(ec)
+    if len(dpr):
+        d.append(dpr)
+    d.append(_omml_wrap("m:e", inner_nodes))
+    return d
+
+
+class _LatexToOmml:
+    """Recursive-descent converter from LaTeX math to native Word OMML (m:oMath)."""
+
+    def __init__(self, src, base_rpr=None, *, display=False, bold=False):
+        self.src = src
+        self.n = len(src)
+        self.pos = 0
+        self.base_rpr = base_rpr
+        self.display = display
+        self.bold = bold
+
+    def _skip_ws(self):
+        while self.pos < self.n and self.src[self.pos].isspace():
+            self.pos += 1
+
+    def _peek(self):
+        self._skip_ws()
+        return self.src[self.pos] if self.pos < self.n else ""
+
+    def _peek_cmd(self):
+        self._skip_ws()
+        if self.pos >= self.n or self.src[self.pos] != "\\":
+            return ""
+        j = self.pos + 1
+        if j < self.n and not self.src[j].isalpha():
+            return self.src[j]
+        while j < self.n and self.src[j].isalpha():
+            j += 1
+        return self.src[self.pos + 1:j]
+
+    def _read_cmd(self):
+        self._skip_ws()
+        assert self.src[self.pos] == "\\"
+        self.pos += 1
+        if self.pos < self.n and not self.src[self.pos].isalpha():
+            ch = self.src[self.pos]
+            self.pos += 1
+            return ch
+        start = self.pos
+        while self.pos < self.n and self.src[self.pos].isalpha():
+            self.pos += 1
+        return self.src[start:self.pos]
+
+    def _read_raw_brace_group(self):
+        self._skip_ws()
+        if self.pos >= self.n or self.src[self.pos] != "{":
+            if self.pos < self.n:
+                ch = self.src[self.pos]
+                self.pos += 1
+                return ch
+            return ""
+        self.pos += 1
+        depth = 1
+        start = self.pos
+        while self.pos < self.n and depth > 0:
+            ch = self.src[self.pos]
+            if ch == "\\" and self.pos + 1 < self.n:
+                self.pos += 2
+                continue
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    res = self.src[start:self.pos]
+                    self.pos += 1
+                    return res
+            self.pos += 1
+        return self.src[start:self.pos]
+
+    def _read_delim_char(self):
+        self._skip_ws()
+        if self.pos >= self.n:
+            return ""
+        if self.src[self.pos] == "\\":
+            cmd = self._read_cmd()
+            return {"{": "{", "}": "}", "|": "|", "langle": "\u27e8", "rangle": "\u27e9"}.get(cmd, "")
+        ch = self.src[self.pos]
+        self.pos += 1
+        return "" if ch == "." else ch
+
+    def _run(self, text, *, normal=False, plain=False):
+        return _omml_run(text, self.base_rpr, normal=normal, plain=plain, bold=self.bold)
+
+    def _parse_arg(self, *, in_frac=False):
+        self._skip_ws()
+        if self.pos >= self.n:
+            return []
+        if self.src[self.pos] == "{":
+            self.pos += 1
+            nodes = self.parse_seq(stop_chars={"}" }, in_frac=in_frac)
+            if self.pos < self.n and self.src[self.pos] == "}":
+                self.pos += 1
+            return nodes
+        return self._parse_atom(in_frac=in_frac)
+
+    def _is_nary_stop(self, stop_chars, stop_right):
+        ch = self._peek()
+        if not ch or ch in stop_chars or ch in "+-=<>,":
+            return True
+        if ch == "\\":
+            cmd = self._peek_cmd()
+            if stop_right and cmd == "right":
+                return True
+            if cmd in ("leq", "le", "geq", "ge", "neq", "ne", "approx", "equiv", "to", "rightarrow"):
+                return True
+        return False
+
+    def _parse_nary(self, sym, *, in_frac=False):
+        sub_nodes, sup_nodes = None, None
+        for _ in range(2):
+            ch = self._peek()
+            if ch == "_" and sub_nodes is None:
+                self.pos += 1
+                sub_nodes = self._parse_arg(in_frac=True)
+            elif ch == "^" and sup_nodes is None:
+                self.pos += 1
+                sup_nodes = self._parse_arg(in_frac=True)
+            else:
+                break
+        body_nodes = []
+        while not self._is_nary_stop({"}", ")", "]"}, stop_right=True):
+            chunk = self._parse_scripted(in_frac=in_frac)
+            if not chunk:
+                break
+            body_nodes.extend(chunk)
+        nary = OxmlElement("m:nary")
+        npr = OxmlElement("m:naryPr")
+        chr_el = OxmlElement("m:chr")
+        chr_el.set(qn("m:val"), sym)
+        npr.append(chr_el)
+        lim = OxmlElement("m:limLoc")
+        lim.set(qn("m:val"), "undOvr" if (self.display and not in_frac) else "subSup")
+        npr.append(lim)
+        grow = OxmlElement("m:grow")
+        grow.set(qn("m:val"), "1")
+        npr.append(grow)
+        if sub_nodes is None:
+            sh = OxmlElement("m:subHide")
+            sh.set(qn("m:val"), "1")
+            npr.append(sh)
+        if sup_nodes is None:
+            sph = OxmlElement("m:supHide")
+            sph.set(qn("m:val"), "1")
+            npr.append(sph)
+        nary.append(npr)
+        nary.append(_omml_wrap("m:sub", sub_nodes or []))
+        nary.append(_omml_wrap("m:sup", sup_nodes or []))
+        nary.append(_omml_wrap("m:e", body_nodes))
+        return [nary]
+
+    def _parse_atom(self, *, in_frac=False):
+        self._skip_ws()
+        if self.pos >= self.n:
+            return []
+        ch = self.src[self.pos]
+        if ch == "\\":
+            cmd = self._read_cmd()
+            if cmd in NARY_OPS:
+                return self._parse_nary(NARY_OPS[cmd], in_frac=in_frac)
+            if cmd == "frac":
+                num = self._parse_arg(in_frac=True)
+                den = self._parse_arg(in_frac=True)
+                f = OxmlElement("m:f")
+                fpr = OxmlElement("m:fPr")
+                ft = OxmlElement("m:type")
+                ft.set(qn("m:val"), "bar")
+                fpr.append(ft)
+                f.append(fpr)
+                f.append(_omml_wrap("m:num", num))
+                f.append(_omml_wrap("m:den", den))
+                return [f]
+            if cmd == "sqrt":
+                inner = self._parse_arg(in_frac=in_frac)
+                rad = OxmlElement("m:rad")
+                rpr = OxmlElement("m:radPr")
+                dh = OxmlElement("m:degHide")
+                dh.set(qn("m:val"), "1")
+                rpr.append(dh)
+                rad.append(rpr)
+                rad.append(OxmlElement("m:deg"))
+                rad.append(_omml_wrap("m:e", inner))
+                return [rad]
+            if cmd in ACCENT_CHARS:
+                inner = self._parse_arg(in_frac=in_frac)
+                acc = OxmlElement("m:acc")
+                apr = OxmlElement("m:accPr")
+                ac = OxmlElement("m:chr")
+                ac.set(qn("m:val"), ACCENT_CHARS[cmd])
+                apr.append(ac)
+                acc.append(apr)
+                acc.append(_omml_wrap("m:e", inner))
+                return [acc]
+            if cmd == "text":
+                return [self._run(self._read_raw_brace_group(), normal=True)]
+            if cmd in ("mathrm", "operatorname"):
+                return [self._run(self._read_raw_brace_group(), plain=True)]
+            if cmd == "mathbb":
+                return [self._run(_to_double_struck(self._read_raw_brace_group()), plain=True)]
+            if cmd == "left":
+                beg = self._read_delim_char()
+                inner = self.parse_seq(stop_right=True, in_frac=in_frac)
+                end = ""
+                if self._peek_cmd() == "right":
+                    self._read_cmd()
+                    end = self._read_delim_char()
+                return [_omml_delim(beg, end, inner)]
+            if cmd in ("{", "}"):
+                return [self._run(cmd, plain=True)]
+            if cmd in (",", ";", ":", "!", " "):
+                return []
+            if cmd in MATH_SYMBOLS:
+                return [self._run(MATH_SYMBOLS[cmd])]
+            return [self._run(cmd, normal=True)]
+        if ch == "{":
+            self.pos += 1
+            nodes = self.parse_seq(stop_chars={"}"}, in_frac=in_frac)
+            if self.pos < self.n and self.src[self.pos] == "}":
+                self.pos += 1
+            return nodes
+        if ch == "(":
+            saved = self.pos
+            self.pos += 1
+            inner = self.parse_seq(stop_chars={")"}, in_frac=in_frac)
+            if self.pos < self.n and self.src[self.pos] == ")":
+                self.pos += 1
+                return [_omml_delim("(", ")", inner)]
+            self.pos = saved + 1
+            return [self._run("(", plain=True)]
+        if ch.isdigit():
+            # Gabungkan digit beserta koma desimal bahasa Indonesia ({,} atau , di antara digit) dalam satu run.
+            buf = []
+            while self.pos < self.n:
+                c = self.src[self.pos]
+                if c.isdigit():
+                    buf.append(c)
+                    self.pos += 1
+                elif self.src[self.pos:self.pos + 3] == "{,}":
+                    buf.append(",")
+                    self.pos += 3
+                elif c == "." and self.pos + 1 < self.n and self.src[self.pos + 1].isdigit():
+                    buf.append(".")
+                    self.pos += 1
+                else:
+                    break
+            return [self._run("".join(buf), plain=True)]
+        self.pos += 1
+        if ch == "-":
+            return [self._run("\u2212", plain=True)]
+        if ch.isalpha():
+            return [self._run(ch)]
+        return [self._run(ch, plain=True)]
+
+    def _parse_scripted(self, *, in_frac=False):
+        base = self._parse_atom(in_frac=in_frac)
+        if not base:
+            return []
+        if len(base) == 1 and base[0].tag == qn("m:nary"):
+            return base
+        sub_nodes, sup_nodes = None, None
+        for _ in range(2):
+            ch = self._peek()
+            if ch == "_" and sub_nodes is None:
+                self.pos += 1
+                sub_nodes = self._parse_arg(in_frac=True)
+            elif ch == "^" and sup_nodes is None:
+                self.pos += 1
+                sup_nodes = self._parse_arg(in_frac=True)
+            else:
+                break
+        if sub_nodes is not None and sup_nodes is not None:
+            el = OxmlElement("m:sSubSup")
+            el.append(_omml_wrap("m:e", base))
+            el.append(_omml_wrap("m:sub", sub_nodes))
+            el.append(_omml_wrap("m:sup", sup_nodes))
+            return [el]
+        if sub_nodes is not None:
+            el = OxmlElement("m:sSub")
+            el.append(_omml_wrap("m:e", base))
+            el.append(_omml_wrap("m:sub", sub_nodes))
+            return [el]
+        if sup_nodes is not None:
+            el = OxmlElement("m:sSup")
+            el.append(_omml_wrap("m:e", base))
+            el.append(_omml_wrap("m:sup", sup_nodes))
+            return [el]
+        return base
+
+    def parse_seq(self, *, stop_chars=(), stop_right=False, in_frac=False):
+        nodes = []
+        while True:
+            ch = self._peek()
+            if not ch or ch in stop_chars:
+                break
+            if stop_right and ch == "\\" and self._peek_cmd() == "right":
+                break
+            chunk = self._parse_scripted(in_frac=in_frac)
+            if not chunk:
+                break
+            nodes.extend(chunk)
+        return nodes
+
+
+def latex_to_omath(expr, base_rpr=None, *, display=False, bold=False):
+    omath = OxmlElement("m:oMath")
+    parser = _LatexToOmml(expr.strip(), base_rpr, display=display, bold=bold)
+    for node in parser.parse_seq():
+        omath.append(node)
+    return omath
 
 
 def tag(el):
@@ -209,7 +605,7 @@ def inline_runs(text, rpr=None, bold=False):
         elif part.startswith("{{"):
             runs.append(make_run(part[2:-2], rpr, bold=bold))
         elif part.startswith("$") and part.endswith("$") and len(part) > 2:
-            runs.append(make_run(math_to_unicode(part[1:-1]), rpr, bold=bold, italic=True))
+            runs.append(latex_to_omath(part[1:-1], rpr, display=False, bold=bold))
         elif part.startswith("`") and part.endswith("`") and len(part) > 2:
             runs.append(make_run(part[1:-1], rpr, bold=bold, mono=True))
         elif part.startswith("*") and part.endswith("*") and len(part) > 2:
@@ -245,8 +641,12 @@ def first_rpr(p):
     return rpr
 
 
-def body_ppr():
+def body_ppr(*, space_before=None):
     ppr = OxmlElement("w:pPr")
+    if space_before:
+        sp = OxmlElement("w:spacing")
+        sp.set(qn("w:before"), str(space_before))
+        ppr.append(sp)
     ind = OxmlElement("w:ind")
     ind.set(qn("w:firstLine"), "709")
     ppr.append(ind)
@@ -306,12 +706,13 @@ def list_ppr(proto_ppr, num_id, ilvl):
 
 def parse_chapter(md_text):
     """Yield blocks: ('h2'|'h3', text) | ('p', text) | ('li', level, text) | ('sist', title, desc)
-    | ('table', caption, headers, rows) | ('img', caption, path) | ('eq', math_text) | ('break',)."""
+    | ('table', caption, headers, rows) | ('img', caption, path) | ('eq', caption, math_text) | ('break',)."""
     body = md_text.split("\n## Daftar pustaka")[0]
     lines = body.splitlines()
     i, n = 0, len(lines)
     in_list = False
     pending_caption = None
+    pending_eq_caption = None
 
     def flush_list():
         nonlocal in_list
@@ -337,6 +738,12 @@ def parse_chapter(md_text):
             pending_caption = stripped[len("Table:"):].strip()
             i += 1
             continue
+        if stripped.startswith("Formula:"):
+            if flush_list():
+                yield ("break",)
+            pending_eq_caption = stripped[len("Formula:"):].strip()
+            i += 1
+            continue
         if stripped.startswith("|") and stripped.endswith("|"):
             if flush_list():
                 yield ("break",)
@@ -354,7 +761,8 @@ def parse_chapter(md_text):
             if flush_list():
                 yield ("break",)
             if stripped.endswith("$$") and len(stripped) > 4:
-                yield ("eq", stripped[2:-2].strip())
+                yield ("eq", pending_eq_caption or "", stripped[2:-2].strip())
+                pending_eq_caption = None
                 i += 1
                 continue
             eq_lines = []
@@ -363,7 +771,8 @@ def parse_chapter(md_text):
                 eq_lines.append(lines[i].strip())
                 i += 1
             i += 1
-            yield ("eq", " ".join(eq_lines).strip())
+            yield ("eq", pending_eq_caption or "", " ".join(eq_lines).strip())
+            pending_eq_caption = None
             continue
         m = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", stripped)
         if m:
@@ -498,16 +907,100 @@ def make_figure_blocks(document, img_rel, caption, rpr):
     return blocks
 
 
-def make_eq_p(math_expr, eq_label, rpr):
-    ppr = OxmlElement("w:pPr")
-    jc = OxmlElement("w:jc")
-    jc.set(qn("w:val"), "center")
-    ppr.append(jc)
-    sp = OxmlElement("w:spacing")
-    sp.set(qn("w:before"), "80")
-    sp.set(qn("w:after"), "80")
-    ppr.append(sp)
-    return make_p([make_run(f"{math_to_unicode(math_expr)}    ({eq_label})", rpr)], ppr)
+def make_eq_block(math_expr, eq_label, eq_caption, rpr):
+    # Tabel 3 kolom simetris tanpa batas: rumus OMML display tepat di tengah halaman dan nomor rumus rata kanan.
+    side_w, eq_w = 1350, 5237
+    tbl = OxmlElement("w:tbl")
+    tblPr = OxmlElement("w:tblPr")
+    tblW = OxmlElement("w:tblW")
+    tblW.set(qn("w:w"), str(side_w * 2 + eq_w))
+    tblW.set(qn("w:type"), "dxa")
+    tblPr.append(tblW)
+    tblLayout = OxmlElement("w:tblLayout")
+    tblLayout.set(qn("w:type"), "fixed")
+    tblPr.append(tblLayout)
+    borders = OxmlElement("w:tblBorders")
+    for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        b = OxmlElement(f"w:{side}")
+        b.set(qn("w:val"), "none")
+        b.set(qn("w:sz"), "0")
+        b.set(qn("w:space"), "0")
+        b.set(qn("w:color"), "auto")
+        borders.append(b)
+    tblPr.append(borders)
+    cellMar = OxmlElement("w:tblCellMar")
+    for side, val in (("top", "40"), ("bottom", "40"), ("left", "0"), ("right", "0")):
+        m = OxmlElement(f"w:{side}")
+        m.set(qn("w:w"), val)
+        m.set(qn("w:type"), "dxa")
+        cellMar.append(m)
+    tblPr.append(cellMar)
+    tbl.append(tblPr)
+    grid = OxmlElement("w:tblGrid")
+    for w in (side_w, eq_w, side_w):
+        gc = OxmlElement("w:gridCol")
+        gc.set(qn("w:w"), str(w))
+        grid.append(gc)
+    tbl.append(grid)
+
+    def make_eq_cell(width_dxa, p_el):
+        tc = OxmlElement("w:tc")
+        tcPr = OxmlElement("w:tcPr")
+        tcW = OxmlElement("w:tcW")
+        tcW.set(qn("w:w"), str(width_dxa))
+        tcW.set(qn("w:type"), "dxa")
+        tcPr.append(tcW)
+        va = OxmlElement("w:vAlign")
+        va.set(qn("w:val"), "center")
+        tcPr.append(va)
+        tc.append(tcPr)
+        tc.append(p_el)
+        return tc
+
+    pad_ppr = OxmlElement("w:pPr")
+    pad_ind = OxmlElement("w:ind")
+    pad_ind.set(qn("w:firstLine"), "0")
+    pad_ppr.append(pad_ind)
+    pad_p = make_p([], pad_ppr)
+
+    eq_ppr = OxmlElement("w:pPr")
+    eq_jc = OxmlElement("w:jc")
+    eq_jc.set(qn("w:val"), "center")
+    eq_ppr.append(eq_jc)
+    eq_sp = OxmlElement("w:spacing")
+    eq_sp.set(qn("w:before"), "40")
+    eq_sp.set(qn("w:after"), "40")
+    eq_ppr.append(eq_sp)
+    eq_ind = OxmlElement("w:ind")
+    eq_ind.set(qn("w:firstLine"), "0")
+    eq_ppr.append(eq_ind)
+    omath_para = OxmlElement("m:oMathPara")
+    omp_pr = OxmlElement("m:oMathParaPr")
+    omp_jc = OxmlElement("m:jc")
+    omp_jc.set(qn("m:val"), "center")
+    omp_pr.append(omp_jc)
+    omath_para.append(omp_pr)
+    omath_para.append(latex_to_omath(math_expr, rpr, display=True))
+    eq_p = make_p([omath_para], eq_ppr)
+
+    num_ppr = OxmlElement("w:pPr")
+    num_jc = OxmlElement("w:jc")
+    num_jc.set(qn("w:val"), "right")
+    num_ppr.append(num_jc)
+    num_sp = OxmlElement("w:spacing")
+    num_sp.set(qn("w:before"), "40")
+    num_sp.set(qn("w:after"), "40")
+    num_ppr.append(num_sp)
+    num_ind = OxmlElement("w:ind")
+    num_ind.set(qn("w:firstLine"), "0")
+    num_ppr.append(num_ind)
+    num_runs = [make_run(f"({eq_label})", rpr)]
+    if eq_caption:
+        num_runs.extend(make_field_runs(f'TC "{_plain_caption(eq_caption)}" \\f r \\l 1'))
+    num_p = make_p(num_runs, num_ppr)
+
+    _add_table_row(tbl, [make_eq_cell(side_w, pad_p), make_eq_cell(eq_w, eq_p), make_eq_cell(side_w, num_p)], is_header=False)
+    return tbl
 
 
 def _new_table_shell(col_widths):
@@ -682,10 +1175,17 @@ def make_word_table(headers, rows, base_rpr):
     total_dxa = 7938
     likert = is_likert_table(headers)
     has_no = headers[0].strip().lower() == "no"
+    h_low = [h.strip().lower() for h in headers]
     is_compact_matrix = (not has_no) and all(len(c) <= 28 for r in rows for c in r)
     if likert:
         no_w, likert_w = 480, 420
         col_widths = [no_w, total_dxa - no_w - 5 * likert_w] + [likert_w] * 5
+    elif len(headers) == 4 and has_no and h_low[1] == "peneliti dan tahun":
+        col_widths = [500, 1400, 2158, 3880]
+    elif len(headers) == 6 and h_low[0] == "kode" and "modul" in h_low[1]:
+        col_widths = [752, 1598, 1953, 2059, 788, 788]
+    elif len(headers) == 6 and has_no and h_low[1] == "peran pengguna":
+        col_widths = [482, 1535, 2189, 1932, 847, 953]
     elif has_no and len(headers) > 1:
         no_w = 500
         col_widths = [no_w] + _weighted_widths(headers, rows, range(1, len(headers)), total_dxa - no_w)
@@ -730,7 +1230,9 @@ def references_from(md_text):
     return refs
 
 
-def main():
+def main(*, max_chapter=4, out_path=None):
+    target_out = Path(out_path) if out_path else OUT
+    target_out.parent.mkdir(parents=True, exist_ok=True)
     d = docx.Document(str(TEMPLATE))
     body = d.element.body
     els = list(body.iterchildren())
@@ -823,6 +1325,14 @@ def main():
     list_proto_ppr = copy.deepcopy(proto_list.find(qn("w:pPr")))
     list_rpr = first_rpr(proto_list)
     sist_title_ppr, sist_title_rpr = copy.deepcopy(proto_sist_title.find(qn("w:pPr"))), first_rpr(proto_sist_title)
+    if sist_title_ppr.find(qn("w:keepNext")) is None:
+        sist_title_ppr.append(OxmlElement("w:keepNext"))
+    sist_sp = sist_title_ppr.find(qn("w:spacing"))
+    if sist_sp is None:
+        sist_sp = OxmlElement("w:spacing")
+        sist_title_ppr.append(sist_sp)
+    sist_sp.set(qn("w:before"), "180")
+    sist_sp.set(qn("w:after"), "0")
     sist_desc_ppr, sist_desc_rpr = copy.deepcopy(proto_sist_desc.find(qn("w:pPr"))), first_rpr(proto_sist_desc)
     ref_ppr, ref_rpr = copy.deepcopy(proto_ref.find(qn("w:pPr"))), first_rpr(proto_ref)
     proto_num_id = proto_list.find(qn("w:pPr")).find(qn("w:numPr")).find(qn("w:numId")).get(qn("w:val"))
@@ -832,6 +1342,16 @@ def main():
         t = norm(text_of(p))
         if t in TEXT_REPLACEMENTS:
             set_text(p, TEXT_REPLACEMENTS[t])
+            if TEXT_REPLACEMENTS[t] == "Kelvin Triansyah":
+                ppr = p.find(qn("w:pPr"))
+                if ppr is None:
+                    ppr = OxmlElement("w:pPr")
+                    p.insert(0, ppr)
+                for old_jc in ppr.findall(qn("w:jc")):
+                    ppr.remove(old_jc)
+                jc = OxmlElement("w:jc")
+                jc.set(qn("w:val"), "left")
+                ppr.append(jc)
         elif t.startswith("Berkat Rahmat Tuhan Yang Maha Esa"):
             set_text(p, f"Berkat rahmat Tuhan Yang Maha Esa, penulis dapat menyelesaikan Proposal Tugas Akhir "
                         f"yang berjudul \u201c{TITLE.upper()}\u201d sesuai dengan waktu yang telah direncanakan. "
@@ -851,28 +1371,61 @@ def main():
                         f"selama menyusun Proposal Tugas Akhir;")
         elif "selaku Dosen Pembimbing Pendamping" in t:
             set_text(p, f"{PEMBIMBING_PENDAMPING} selaku Dosen Pembimbing Pendamping yang turut membimbing penulis "
-                        f"selama menyusun Proposal Tugas Akhir;")
-            extra = copy.deepcopy(p)
-            set_text(extra, "Bapak Ade Lukman Pramana, S.Kom. selaku Kabag/Manager IT, rekan *IT support*, serta karyawan "
-                            "PT XYZ yang telah memberikan izin, data, dan dukungan selama penelitian; dan")
-            p.addnext(extra)
+                        f"selama menyusun Proposal Tugas Akhir; dan")
         elif t.startswith("Semua teman dan berbagai pihak"):
-            set_text(p, "semua teman dan berbagai pihak yang telah membantu serta mendukung penulis dalam penyusunan Proposal Tugas Akhir ini.")
+            set_text(p, "rekan kerja di PT XYZ, semua teman, serta berbagai pihak yang telah membantu dan mendukung penulis dalam penyusunan Proposal Tugas Akhir ini.")
         elif t.startswith("Semoga hasil penulisan Proposal Tugas Akhir"):
             set_text(p, "Semoga hasil penulisan Proposal Tugas Akhir ini bermanfaat bagi pihak yang berkepentingan.")
-
-    for t in body.iter(qn("w:t")):
-        if t.text and "30 Mei 2024" in t.text:
-            t.text = t.text.replace("30 Mei 2024", "Desember 2026")
+            prev_el = p.getprevious()
+            if prev_el is not None and tag(prev_el) == "p" and not text_of(prev_el).strip() and not pure_pagebreak(prev_el):
+                body.remove(prev_el)
+            # Sisakan satu baris kosong sebelum tabel tanda tangan agar blok penutup tidak terpotong ke halaman berikutnya.
+            blanks = []
+            cur = p.getnext()
+            while cur is not None and tag(cur) == "p" and not text_of(cur).strip() and not pure_pagebreak(cur):
+                blanks.append(cur)
+                cur = cur.getnext()
+            if cur is not None and tag(cur) == "tbl" and len(blanks) > 1:
+                for b in blanks[1:]:
+                    body.remove(b)
+        elif "Denpasar," in t and "30 Mei 2024" in t:
+            set_text(p, "Denpasar, Desember 2026")
+            ppr = p.find(qn("w:pPr"))
+            if ppr is None:
+                ppr = OxmlElement("w:pPr")
+                p.insert(0, ppr)
+            for old_jc in ppr.findall(qn("w:jc")):
+                ppr.remove(old_jc)
+            jc = OxmlElement("w:jc")
+            jc.set(qn("w:val"), "left")
+            ppr.append(jc)
 
     def clear_after(anchor):
         nxt = anchor.getnext()
         doomed = []
         while not is_boundary(nxt):
-            if pure_pagebreak(nxt) and is_boundary(next_nonblank(nxt)):
-                break
             doomed.append(nxt)
             nxt = nxt.getnext()
+        for e in doomed:
+            body.remove(e)
+        # Jika Heading1 berikutnya tidak didahului section break (Daftar Pustaka / Lampiran), pakai pageBreakBefore agar tidak meluber di akhir halaman.
+        if nxt is not None and is_heading1(nxt) and not has_sect(nxt):
+            ppr = nxt.find(qn("w:pPr"))
+            if ppr is None:
+                ppr = OxmlElement("w:pPr")
+                nxt.insert(0, ppr)
+            if ppr.find(qn("w:pageBreakBefore")) is None:
+                ppr.append(OxmlElement("w:pageBreakBefore"))
+
+    def remove_section_heading(heading_text, *, drop_trailing_sect=False):
+        anchor = find_heading(heading_text)
+        nxt = anchor.getnext()
+        doomed = [anchor]
+        while not is_boundary(nxt):
+            doomed.append(nxt)
+            nxt = nxt.getnext()
+        if drop_trailing_sect and nxt is not None and tag(nxt) == "p" and has_sect(nxt):
+            doomed.append(nxt)
         for e in doomed:
             body.remove(e)
 
@@ -917,12 +1470,13 @@ def main():
 
     def render_blocks(md, eq_prefix, *, numbered_h2=True):
         local_map = {n: (entry, key) for n, entry, key in references_from(md)}
-        new, num_id, eq_idx, seen_h2 = [], None, 0, False
+        new, num_id, eq_idx, seen_h2, prev_kind = [], None, 0, False, None
         for block in parse_chapter(md):
             kind = block[0]
             if kind == "break":
                 num_id = None
-            elif kind == "h2":
+                continue
+            if kind == "h2":
                 if numbered_h2:
                     new.append(make_p(inline_runs(block[1], h_run_rpr, bold=False), h2_ppr))
                 else:
@@ -932,7 +1486,8 @@ def main():
             elif kind == "h3":
                 new.append(make_p(inline_runs(block[1], h_run_rpr, bold=False), h3_ppr))
             elif kind == "p":
-                new.append(make_p(inline_runs(remap_cites(block[1], local_map), body_rpr), body_ppr()))
+                sb = 160 if prev_kind == "table" else None
+                new.append(make_p(inline_runs(remap_cites(block[1], local_map), body_rpr), body_ppr(space_before=sb)))
             elif kind == "li":
                 if num_id is None:
                     num_id = numbering.new_list()
@@ -955,7 +1510,9 @@ def main():
                 new.extend(make_figure_blocks(d, block[2], cap, body_rpr))
             elif kind == "eq":
                 eq_idx += 1
-                new.append(make_eq_p(block[1], f"{eq_prefix}.{eq_idx}", body_rpr))
+                eq_cap = remap_cites(block[1], local_map) if block[1] else ""
+                new.append(make_eq_block(block[2], f"Rumus {eq_prefix}.{eq_idx}", eq_cap, body_rpr))
+            prev_kind = kind
         return new
 
     def insert_after(anchor, blocks):
@@ -982,21 +1539,82 @@ def main():
     replace_tof("DAFTAR TABEL", "t")
     replace_tof("DAFTAR GAMBAR", "g")
 
+    def insert_daftar_rumus():
+        anchor = find_heading("DAFTAR GAMBAR")
+        nxt = anchor.getnext()
+        duplex_nodes = []
+        while nxt is not None and not is_boundary(nxt):
+            if style_of(nxt) != "TableofFigures":
+                duplex_nodes.append(nxt)
+            nxt = nxt.getnext()
+        if nxt is None:
+            return
+        h_rumus = copy.deepcopy(anchor)
+        set_text(h_rumus, "DAFTAR RUMUS")
+        tof_rumus = make_p(make_field_runs('TOC \\h \\z \\f r \\l "1-1"', display="", rpr=body_rpr), style="TableofFigures")
+        nxt.addprevious(h_rumus)
+        nxt.addprevious(tof_rumus)
+        for dn in duplex_nodes:
+            nxt.addprevious(copy.deepcopy(dn))
+
+    has_tables, has_figures, has_formulas = False, False, False
     for chap_idx, (heading_text, pattern) in enumerate(CHAPTERS, start=1):
+        if chap_idx > max_chapter:
+            remove_section_heading(heading_text, drop_trailing_sect=True)
+            continue
         anchor = find_heading(heading_text)
         clear_after(anchor)
         files = sorted(PROPOSAL.glob(pattern))
         if not files:
             new = [make_p(inline_runs(f"[[BAB {heading_text} belum disusun. Tulis di docs/proposal/{pattern}]]", body_rpr))]
         else:
-            new = render_blocks(files[0].read_text(encoding="utf-8"), str(chap_idx), numbered_h2=True)
+            md_text = files[0].read_text(encoding="utf-8")
+            for b in parse_chapter(md_text):
+                if b[0] == "table" and b[1].startswith("Tabel "):
+                    has_tables = True
+                elif b[0] == "img" and b[1].startswith("Gambar "):
+                    has_figures = True
+                elif b[0] == "eq" and b[1]:
+                    has_formulas = True
+            new = render_blocks(md_text, str(chap_idx), numbered_h2=True)
         insert_after(anchor, new)
 
-    lampiran = find_heading("LAMPIRAN")
-    clear_after(lampiran)
-    lampiran_md = PROPOSAL / "lampiran.md"
-    if lampiran_md.is_file():
-        insert_after(lampiran, render_blocks(lampiran_md.read_text(encoding="utf-8"), "L", numbered_h2=False))
+    if has_formulas:
+        insert_daftar_rumus()
+    if not has_tables:
+        remove_section_heading("DAFTAR TABEL")
+    if not has_figures:
+        remove_section_heading("DAFTAR GAMBAR")
+
+    # Ganti page break manual tepat setelah Daftar Isi (SDT) dengan pageBreakBefore pada bagian berikutnya agar tidak tercipta halaman kosong tak berlabel.
+    daftar_isi = find_heading("DAFTAR ISI")
+    nxt_di = daftar_isi.getnext()
+    while nxt_di is not None and not is_boundary(nxt_di):
+        if pure_pagebreak(nxt_di):
+            to_rm = nxt_di
+            nxt_di = nxt_di.getnext()
+            body.remove(to_rm)
+            continue
+        nxt_di = nxt_di.getnext()
+    if nxt_di is not None and is_heading1(nxt_di) and not has_sect(nxt_di):
+        ppr = nxt_di.find(qn("w:pPr"))
+        if ppr is None:
+            ppr = OxmlElement("w:pPr")
+            nxt_di.insert(0, ppr)
+        if ppr.find(qn("w:pageBreakBefore")) is None:
+            ppr.append(OxmlElement("w:pageBreakBefore"))
+    elif nxt_di is not None and has_sect(nxt_di) and not (has_tables or has_figures or has_formulas):
+        # Daftar Isi Bab I muat satu halaman (v); beri label halaman kosong dupleks pada halaman vi sebelum section break Bab I.
+        nxt_di.addprevious(_make_blank_duplex_p())
+
+    if max_chapter >= len(CHAPTERS):
+        lampiran = find_heading("LAMPIRAN")
+        clear_after(lampiran)
+        lampiran_md = PROPOSAL / "lampiran.md"
+        if lampiran_md.is_file():
+            insert_after(lampiran, render_blocks(lampiran_md.read_text(encoding="utf-8"), "L", numbered_h2=False))
+    else:
+        remove_section_heading("LAMPIRAN")
 
     pustaka = find_heading("DAFTAR PUSTAKA")
     clear_after(pustaka)
@@ -1014,9 +1632,161 @@ def main():
         uf.set(qn("w:val"), "true")
         settings.append(uf)
 
-    d.save(str(OUT))
-    print(f"saved {OUT} | references {len(references)}")
+    d.save(str(target_out))
+    print(f"saved {target_out} | max_chapter {max_chapter} | references {len(references)}")
+    return target_out
+
+
+BODY_CHAPTERS_ORDER = [
+    "PENDAHULUAN",
+    "TINJAUAN PUSTAKA",
+    "METODE PENELITIAN",
+    "JADWAL KERJA",
+    "DAFTAR PUSTAKA",
+    "LAMPIRAN",
+]
+
+
+def _make_blank_duplex_p():
+    ppr = OxmlElement("w:pPr")
+    ppr.append(OxmlElement("w:pageBreakBefore"))
+    jc = OxmlElement("w:jc")
+    jc.set(qn("w:val"), "center")
+    ppr.append(jc)
+    rpr = OxmlElement("w:rPr")
+    rf = OxmlElement("w:rFonts")
+    for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+        rf.set(qn(attr), "Arial")
+    rpr.append(rf)
+    rpr.append(OxmlElement("w:i"))
+    rpr.append(OxmlElement("w:iCs"))
+    for sz_tag in ("w:sz", "w:szCs"):
+        sz = OxmlElement(sz_tag)
+        sz.set(qn("w:val"), "22")
+        rpr.append(sz)
+    return make_p([make_run("Halaman ini sengaja dikosongkan", rpr)], ppr)
+
+
+def _run_word_com(docx_path: Path, *, update_tocs: bool = True) -> tuple[dict[str, int], dict[str, int]]:
+    """Jalankan Word COM untuk memperbarui semua daftar dan mengembalikan (halaman cetak, halaman fisik) tiap Heading1."""
+    ps_script = r"""
+$Path = $env:PROPOSAL_DOCX_PATH
+$UpdateTocs = [int]$env:PROPOSAL_UPDATE_TOCS
+$word = $null
+$doc = $null
+try {
+  $word = New-Object -ComObject Word.Application
+  $word.Visible = $false
+  $word.DisplayAlerts = 0
+  $doc = $word.Documents.Open($Path)
+  $doc.Repaginate()
+  if ($UpdateTocs -eq 1) {
+    foreach ($toc in $doc.TablesOfContents) { $toc.Update() }
+    foreach ($tof in $doc.TablesOfFigures) { $tof.Update() }
+    $doc.Fields.Update() | Out-Null
+    $doc.Repaginate()
+    foreach ($toc in $doc.TablesOfContents) { $toc.Update() }
+    foreach ($tof in $doc.TablesOfFigures) { $tof.Update() }
+    $doc.Save()
+  }
+  $pages = $doc.ComputeStatistics(2)
+  Write-Output ("META|pages=$pages|tocs=$($doc.TablesOfContents.Count)|omaths=$($doc.OMaths.Count)")
+  foreach ($p in $doc.Paragraphs) {
+    if ($p.Style.NameLocal -eq "Heading 1") {
+      $txt = [regex]::Replace($p.Range.Text, "\s+", " ").Trim()
+      if ($txt -ne "") {
+        $adj = $p.Range.Information(1)
+        $abs = $p.Range.Information(3)
+        Write-Output ("H1|$txt|$adj|$abs")
+      }
+    }
+  }
+} finally {
+  if ($doc) { $doc.Close([ref]$false) | Out-Null }
+  if ($word) { $word.Quit([ref]$false) | Out-Null }
+}
+"""
+    env = dict(os.environ, PROPOSAL_DOCX_PATH=str(docx_path.resolve()), PROPOSAL_UPDATE_TOCS="1" if update_tocs else "0")
+    proc = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_script],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+    )
+    if proc.returncode != 0:
+        raise SystemExit(f"Word COM failed:\n{proc.stdout}\n{proc.stderr}")
+    adj_map: dict[str, int] = {}
+    abs_map: dict[str, int] = {}
+    for line in proc.stdout.splitlines():
+        line = line.strip()
+        if line.startswith("META|"):
+            print(f"word COM: {line[5:]}")
+        elif line.startswith("H1|"):
+            _, name, adj, absp = line.split("|", 3)
+            adj_map[name] = int(adj)
+            abs_map[name] = int(absp)
+    return adj_map, abs_map
+
+
+def _insert_duplex_blank_before(docx_path: Path, chapter_names: list[str]):
+    """Sisipkan halaman kosong dupleks sebelum tiap bab yang mendarat pada halaman genap."""
+    d = docx.Document(str(docx_path))
+    body = d.element.body
+    for cname in chapter_names:
+        anchor = next((e for e in list(body.iterchildren()) if is_heading1(e) and text_of(e).strip() == cname), None)
+        if anchor is None:
+            continue
+        prev = anchor.getprevious()
+        if prev is not None and has_sect(prev):
+            # pageBreakBefore menempatkan halaman kosong dupleks tepat pada halaman genap tanpa meluber, lalu sectPr memulai bab baru di halaman ganjil.
+            prev.addprevious(_make_blank_duplex_p())
+        else:
+            # Heading1 (Daftar Pustaka / Lampiran) sudah memakai pageBreakBefore, sehingga cukup sisipkan satu paragraf dupleks sebelumnya.
+            ppr = anchor.find(qn("w:pPr"))
+            if ppr is None:
+                ppr = OxmlElement("w:pPr")
+                anchor.insert(0, ppr)
+            if ppr.find(qn("w:pageBreakBefore")) is None:
+                ppr.append(OxmlElement("w:pageBreakBefore"))
+            anchor.addprevious(_make_blank_duplex_p())
+    d.save(str(docx_path))
+
+
+def finalize_word_duplex_and_tocs(docx_path: Path, *, max_chapter: int = 4):
+    """Pastikan halaman daftar depan dan setiap bab isi mulai di halaman ganjil (dupleks) serta perbarui seluruh TOC via Word COM."""
+    active_chapters = [ch for ch, _ in CHAPTERS[:max_chapter]] + ["DAFTAR PUSTAKA"]
+    if max_chapter >= len(CHAPTERS):
+        active_chapters.append("LAMPIRAN")
+    pages, abs_pages = _run_word_com(docx_path, update_tocs=True)
+    need_blank = []
+    # Cek bagian pertama tepat setelah Daftar Isi (apabila Daftar Isi muat satu halaman v).
+    after_di = next((h for h in ("DAFTAR TABEL", "DAFTAR GAMBAR", "DAFTAR RUMUS", "PENDAHULUAN") if h in abs_pages), None)
+    if after_di and abs_pages[after_di] % 2 == 0:
+        need_blank.append(after_di)
+    # Panjang tiap bab isi menentukan apakah bab berikutnya jatuh pada halaman genap.
+    starts = [pages.get(ch) for ch in active_chapters]
+    if all(s is not None for s in starts):
+        for i in range(len(active_chapters) - 1):
+            chap_len = starts[i + 1] - starts[i]
+            if chap_len % 2 == 1:
+                need_blank.append(active_chapters[i + 1])
+    if need_blank:
+        print(f"duplex blank page inserted before: {', '.join(need_blank)}")
+        _insert_duplex_blank_before(docx_path, need_blank)
+        pages, abs_pages = _run_word_com(docx_path, update_tocs=True)
+    summary = ", ".join(f"{ch}={pages.get(ch, '?')}" for ch in active_chapters)
+    print(f"chapter pages: {summary}")
+
+
+def cli():
+    parser = argparse.ArgumentParser(description="Build docs/proposal/proposal-ta.docx and refresh Word TOCs.")
+    parser.add_argument("--no-word", action="store_true", help="Lewati pembaruan Word COM (dupleks & TOC).")
+    parser.add_argument("--max-chapter", type=int, default=4, choices=[1, 2, 3, 4],
+                        help="Batas bab yang disertakan (1=Bab I, 2=Bab I-II, 3=Bab I-III, 4=lengkap + Lampiran).")
+    parser.add_argument("--out", type=str, default=None, help="Path berkas .docx keluaran.")
+    args = parser.parse_args()
+    out_file = main(max_chapter=args.max_chapter, out_path=args.out)
+    if not args.no_word and sys.platform == "win32":
+        finalize_word_duplex_and_tocs(out_file, max_chapter=args.max_chapter)
 
 
 if __name__ == "__main__":
-    main()
+    cli()

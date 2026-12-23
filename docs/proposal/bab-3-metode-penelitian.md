@@ -230,16 +230,18 @@ Tahap pertama adalah evaluasi luring kesesuaian triase menggunakan 200 laporan g
 3. Penetapan label konsensus (*ground truth*) melalui diskusi kedua pakar khusus pada butir laporan yang memiliki perbedaan label awal sehingga tersedia satu himpunan acuan tunggal untuk seluruh 200 data uji.
 4. Eksekusi mesin triase LLM secara luring menggunakan model gemini-3.5-flash-lite terhadap 200 pesan teranonimkan dengan konfigurasi *prompt* beku dan keluaran terstruktur dari Subbab 3.5.3 tanpa klarifikasi lanjutan karena data berasal dari riwayat pesan satu giliran, kemudian hasil triase LLM (kategori, dampak, urgensi, dan prioritas P1 sampai P4 hasil matriks) dibandingkan terhadap label konsensus pakar.
 
-Pemilihan ukuran statistik menyesuaikan skala pengukuran tiap variabel triase merujuk pada Persamaan (2.1), (2.2), dan (2.3) pada Bab II:
+Pemilihan ukuran statistik menyesuaikan skala pengukuran tiap variabel triase merujuk pada Rumus 2.1, Rumus 2.2, dan Rumus 2.3 pada Bab II:
 
 1. Variabel kategori (lima kelas berskala nominal) dievaluasi menggunakan akurasi dan *macro*-F1 [21], [22]. Penggunaan *macro*-F1 wajib menyertai akurasi karena komposisi laporan historis PT XYZ tidak seimbang (permintaan terkait aplikasi mendominasi sekitar 75% catatan *Service List*) sehingga rata-rata tak berbobot per kelas menjaga kinerja kategori minoritas tetap terlihat objektif [22].
-2. Variabel dampak, urgensi (tiga tingkat berskala ordinal), serta level prioritas P1 sampai P4 (empat tingkat berskala ordinal) dievaluasi menggunakan kappa berbobot kuadratik (*quadratic weighted kappa*) [23], [24]. Pembobotan kuadratik memberikan penalti ketidakcocokan yang meningkat secara kuadratik menurut jarak antartingkat kelas $i$ dan $j$ pada $k$ tingkatan ordinal sebagaimana dirumuskan pada Persamaan (3.1) [23]:
+2. Variabel dampak, urgensi (tiga tingkat berskala ordinal), serta level prioritas P1 sampai P4 (empat tingkat berskala ordinal) dievaluasi menggunakan kappa berbobot kuadratik (*quadratic weighted kappa*) [23], [24]. Pembobotan kuadratik memberikan penalti ketidakcocokan yang meningkat secara kuadratik menurut jarak antartingkat kelas $i$ dan $j$ pada $k$ tingkatan ordinal sebagaimana dirumuskan pada Rumus 3.1 [23]:
+
+Formula: Rumus 3.1 Bobot Ketidakcocokan Kuadratik
 
 $$
 w_{ij} = \frac{(i - j)^2}{(k - 1)^2}
 $$
 
-Melalui skema pembobotan pada Persamaan (3.1), kesalahan klasifikasi prioritas yang berjauhan (misalnya P1 diklasifikasikan sebagai P4) memengaruhi skor jauh lebih berat dibandingkan selisih satu tingkat yang berdekatan (misalnya P1 dan P2) [23]. Mengingat sifat sensitivitas statistik kappa terhadap ketimpangan prevalensi kelas (*kappa paradox*) [24], nilai kappa berbobot kuadratik selalu dilaporkan berdampingan dengan akurasi, *macro*-F1, matriks kebingungan (*confusion matrix*), serta nilai kesepakatan antarpakar.
+Melalui skema pembobotan pada Rumus 3.1, kesalahan klasifikasi prioritas yang berjauhan (misalnya P1 diklasifikasikan sebagai P4) memengaruhi skor jauh lebih berat dibandingkan selisih satu tingkat yang berdekatan (misalnya P1 dan P2) [23]. Mengingat sifat sensitivitas statistik kappa terhadap ketimpangan prevalensi kelas (*kappa paradox*) [24], nilai kappa berbobot kuadratik selalu dilaporkan berdampingan dengan akurasi, *macro*-F1, matriks kebingungan (*confusion matrix*), serta nilai kesepakatan antarpakar.
 
 Tahap kedua adalah evaluasi pengaruh pertanyaan klarifikasi pada seluruh tiket yang masuk selama masa uji coba operasional sistem di PT XYZ dan memicu putaran klarifikasi. Pada setiap tiket uji coba tersebut, sistem secara otomatis merekam dua keluaran triase secara berpasangan (*paired comparison*):
 
@@ -292,7 +294,7 @@ Table: Tabel 3.8 Kisi-Kisi Pernyataan Kuesioner *System Usability Scale* (SUS)
 | 9 | Rasa percaya diri pengguna selama mengoperasikan sistem. | Positif | $x_9 - 1$ |
 | 10 | Kebutuhan mempelajari banyak hal terlebih dahulu sebelum dapat menggunakan sistem. | Negatif | $5 - x_{10}$ |
 
-Perhitungan skor SUS setiap responden mengikuti Persamaan (2.4) pada Bab II, yakni menjumlahkan kontribusi seluruh lima butir ganjil ($x_i - 1$) dan lima butir genap ($5 - x_i$), lalu mengalikan totalnya dengan 2,5 sehingga diperoleh nilai pada rentang 0 sampai 100 [25], [20]. Skor rata-rata dihitung secara keseluruhan untuk {{12}} responden sekaligus dipecah menurut kelompok peran agar perbedaan persepsi antara pelapor Telegram dan pengguna dasbor web dapat diidentifikasi.
+Perhitungan skor SUS setiap responden mengikuti Rumus 2.4 pada Bab II, yakni menjumlahkan kontribusi seluruh lima butir ganjil ($x_i - 1$) dan lima butir genap ($5 - x_i$), lalu mengalikan totalnya dengan 2,5 sehingga diperoleh nilai pada rentang 0 sampai 100 [25], [20]. Skor rata-rata dihitung secara keseluruhan untuk {{12}} responden sekaligus dipecah menurut kelompok peran agar perbedaan persepsi antara pelapor Telegram dan pengguna dasbor web dapat diidentifikasi.
 
 Penafsiran hasil skor rata-rata SUS mengacu pada norma interpretasi Lewis [25]. Skor 68 merupakan nilai median (persentil ke-50) acuan kegunaan rata-rata lintas berbagai sistem perangkat lunak; skor di atas 68 menandakan tingkat kegunaan berada di atas rata-rata, skor mulai 70 masuk kategori dapat diterima (*acceptable*), sedangkan skor melampaui 80,3 termasuk kategori sangat baik (*excellent*) [25], [26]. Sistem dinyatakan memenuhi kriteria kegunaan apabila skor rata-rata responden melampaui acuan 68 dan seluruh skenario UAT pada Tabel 3.7 berstatus diterima. Apabila skor SUS berada di bawah ambang tersebut atau terdapat catatan kritis pada UAT, alur percakapan bot maupun antarmuka dasbor diperbaiki secara iteratif sesuai dengan tahapan metode *prototype*, lalu evaluasi diulang [20].
 

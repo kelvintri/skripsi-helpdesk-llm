@@ -33,6 +33,9 @@
 \RequirePackage[table]{xcolor}
 \RequirePackage{array,tabularx,longtable,booktabs,multirow}
 \RequirePackage{amsmath,amssymb}
+\makeatletter
+\def\tagform@#1{\maketag@@@{(\ignorespaces Rumus~#1\unskip\@@italiccorr)}}
+\makeatother
 \RequirePackage{csquotes}
 \DeclareQuoteAlias{english}{indonesian}
 
@@ -121,6 +124,10 @@
 \renewcommand{\cftfigpresnum}{Gambar }
 \setlength{\cftfignumwidth}{6.2em}
 \setlength{\cftfigindent}{0pt}
+\newlistof[chapter]{rumus}{lor}{DAFTAR RUMUS}
+\renewcommand{\cftrumuspresnum}{Rumus }
+\setlength{\cftrumusnumwidth}{5.8em}
+\setlength{\cftrumusindent}{0pt}
 
 % ---------- Daftar bernomor ----------
 \RequirePackage{enumitem}
@@ -239,13 +246,22 @@
   \addcontentsline{toc}{chapter}{DAFTAR GAMBAR}%
   \listoffigures}
 
+\newcommand{\buatdaftarrumus}{%
+  \cleardoublepage
+  \phantomsection
+  \addcontentsline{toc}{chapter}{DAFTAR RUMUS}%
+  \listofrumus}
+
+\newcommand{\daftarrumus}[1]{%
+  \addcontentsline{lor}{rumus}{\protect\numberline{\theequation}#1}}
+
 \newcommand{\buatdaftarpustaka}{%
   \begin{otherlanguage*}{american}%
     \printbibliography[heading=bibintoc,title={DAFTAR PUSTAKA}]%
   \end{otherlanguage*}}
 
 \newcommand{\sistematika}[2]{%
-  \par\noindent\textbf{#1}\par\nobreak
+  \par\addvspace{0.5\baselineskip}\noindent\textbf{#1}\par\nobreak
   \@afterindenttrue\@afterheading
   #2\par}
 

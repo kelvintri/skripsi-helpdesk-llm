@@ -83,6 +83,10 @@ def strip_figure_prefix(caption):
     return re.sub(r"^Gambar\s+\d+\.\d+\s+", "", caption.strip())
 
 
+def strip_formula_prefix(caption):
+    return re.sub(r"^Rumus\s+\d+\.\d+\s+", "", caption.strip())
+
+
 def _weighted_col_specs(headers, rows, usable):
     ncols = len(headers)
     if is_likert_table(headers):
@@ -95,6 +99,36 @@ def _weighted_col_specs(headers, rows, usable):
         ) + "|"
 
     has_no = headers[0].strip().lower() == "no"
+    # Proporsi kolom khusus mengikuti penyesuaian tata letak Word agar pembacaan tabel padat tetap lapang.
+    h_low = [h.strip().lower() for h in headers]
+    if ncols == 4 and has_no and h_low[1] == "peneliti dan tahun":
+        ratios = [500, 1400, 2158, 3880]
+        rsum = sum(ratios)
+        widths = [round(usable * r / rsum, 2) for r in ratios]
+        col_specs = [
+            rf">{{{r'\centering' if ci == 0 else r'\raggedright'}\arraybackslash\hspace{{0pt}}}}p{{{w:.2f}cm}}"
+            for ci, w in enumerate(widths)
+        ]
+        return "|" + "|".join(col_specs) + "|"
+    if ncols == 6 and h_low[0] == "kode" and "modul" in h_low[1]:
+        ratios = [752, 1598, 1953, 2059, 788, 788]
+        rsum = sum(ratios)
+        widths = [round(usable * r / rsum, 2) for r in ratios]
+        col_specs = [
+            rf">{{{r'\centering' if ci == 0 else r'\raggedright'}\arraybackslash\hspace{{0pt}}}}p{{{w:.2f}cm}}"
+            for ci, w in enumerate(widths)
+        ]
+        return "|" + "|".join(col_specs) + "|"
+    if ncols == 6 and has_no and h_low[1] == "peran pengguna":
+        ratios = [482, 1535, 2189, 1932, 847, 953]
+        rsum = sum(ratios)
+        widths = [round(usable * r / rsum, 2) for r in ratios]
+        col_specs = [
+            rf">{{{r'\centering' if ci == 0 else r'\raggedright'}\arraybackslash\hspace{{0pt}}}}p{{{w:.2f}cm}}"
+            for ci, w in enumerate(widths)
+        ]
+        return "|" + "|".join(col_specs) + "|"
+
     widths = [0.75] if has_no else []
     rem = usable - 0.75 if has_no else usable
     start = 1 if has_no else 0
@@ -312,7 +346,12 @@ def _render_blocks_tex(md, *, chapter_title=None, numbered=True):
         elif kind == "eq":
             if lines and lines[-1] == "":
                 lines.pop()
-            lines += [r"\begin{equation}", f"  {block[1]}", r"\end{equation}", ""]
+            eq_cap, eq_math = block[1], block[2]
+            eq_lines = [r"\begin{equation}", f"  {eq_math}"]
+            if eq_cap:
+                eq_lines.append(rf"  \daftarrumus{{{inline(strip_formula_prefix(eq_cap), keys)}}}")
+            eq_lines += [r"\end{equation}", ""]
+            lines += eq_lines
     close_to(-1)
     return "\n".join(lines) + "\n"
 
@@ -336,17 +375,31 @@ def run_step(cmd, label):
 def main():
     parser = argparse.ArgumentParser(description="Generate docs/latex/bab/*.tex and optionally compile proposal-ta.pdf.")
     parser.add_argument("--tex-only", action="store_true", help="Hanya bangkitkan berkas .tex tanpa menjalankan xelatex/biber.")
+    parser.add_argument("--max-chapter", type=int, default=4, choices=[1, 2, 3, 4],
+                        help="Batas bab yang dikompilasi (1=Bab I, 2=Bab I-II, 3=Bab I-III, 4=lengkap + Lampiran).")
+    parser.add_argument("--out", type=str, default=None, help="Path berkas .pdf keluaran.")
     args = parser.parse_args()
 
     BAB.mkdir(parents=True, exist_ok=True)
+    chap_meta = []
     for i, (title, pattern) in enumerate(CHAPTERS, start=1):
         files = sorted(PROPOSAL.glob(pattern))
         heading = title.upper()
+        has_t = has_f = has_eq = False
         if files:
-            tex = chapter_tex(heading, files[0].read_text(encoding="utf-8"))
+            md_text = files[0].read_text(encoding="utf-8")
+            for b in parse_chapter(md_text):
+                if b[0] == "table" and b[1].startswith("Tabel "):
+                    has_t = True
+                elif b[0] == "img" and b[1].startswith("Gambar "):
+                    has_f = True
+                elif b[0] == "eq" and b[1]:
+                    has_eq = True
+            tex = chapter_tex(heading, md_text)
         else:
             tex = rf"\chapter{{{heading}}}" + "\n\n" + rf"\kosong{{Bab ini belum disusun. Tulis di docs/proposal/{escape(pattern)}.}}" + "\n"
         (BAB / f"bab{i}.tex").write_text(tex, encoding="utf-8", newline="\n")
+        chap_meta.append((has_t, has_f, has_eq))
 
     lampiran_md = PROPOSAL / "lampiran.md"
     if lampiran_md.is_file():
@@ -361,19 +414,55 @@ def main():
 
     build = LATEX / "build"
     build.mkdir(parents=True, exist_ok=True)
+    if args.max_chapter == len(CHAPTERS):
+        tex_entry = "main.tex"
+        jobname = "proposal-ta"
+        out_pdf = Path(args.out) if args.out else (LATEX / "proposal-ta.pdf")
+    else:
+        jobname = f"proposal-ta-bab{'-'.join(str(i) for i in range(1, args.max_chapter + 1))}"
+        out_pdf = Path(args.out) if args.out else (PROPOSAL / "bimbingan" / f"{jobname}.pdf")
+        inc = chap_meta[:args.max_chapter]
+        has_t = any(x[0] for x in inc)
+        has_f = any(x[1] for x in inc)
+        has_eq = any(x[2] for x in inc)
+        base_main = (LATEX / "main.tex").read_text(encoding="utf-8")
+        preamble = base_main.split(r"\begin{document}", 1)[0]
+        body_lines = [
+            r"\begin{document}", "",
+            r"\buatsampul",
+            r"\pagenumbering{roman}",
+            r"\buatpersetujuan",
+            r"\input{front/kata-pengantar}",
+            r"\buatdaftarisi",
+        ]
+        if has_t:
+            body_lines.append(r"\buatdaftartabel")
+        if has_f:
+            body_lines.append(r"\buatdaftargambar")
+        if has_eq:
+            body_lines.append(r"\buatdaftarrumus")
+        body_lines += ["", r"\mulaiisi"]
+        for i in range(1, args.max_chapter + 1):
+            body_lines.append(rf"\input{{bab/bab{i}}}")
+        body_lines += ["", r"\buatdaftarpustaka", "", r"\cleardoublepage", r"\end{document}", ""]
+        wrapper = build / f"{jobname}.tex"
+        wrapper.write_text(preamble + "\n".join(body_lines), encoding="utf-8", newline="\n")
+        tex_entry = f"build/{jobname}.tex"
+
+    out_pdf.parent.mkdir(parents=True, exist_ok=True)
     xe = ["xelatex", "-interaction=nonstopmode", "-halt-on-error", "-output-directory=build",
-          "-jobname=proposal-ta", "main.tex"]
+          f"-jobname={jobname}", tex_entry]
     run_step(xe, "xelatex pass 1")
-    run_step(["biber", "build/proposal-ta"], "biber")
+    run_step(["biber", f"build/{jobname}"], "biber")
     run_step(xe, "xelatex pass 2")
     run_step(xe, "xelatex pass 3")
-    shutil.copy(build / "proposal-ta.pdf", LATEX / "proposal-ta.pdf")
-    text = (build / "proposal-ta.log").read_text(encoding="utf-8", errors="replace")
-    blg = (build / "proposal-ta.blg").read_text(encoding="utf-8", errors="replace") if (build / "proposal-ta.blg").exists() else ""
+    shutil.copy(build / f"{jobname}.pdf", out_pdf)
+    text = (build / f"{jobname}.log").read_text(encoding="utf-8", errors="replace")
+    blg = (build / f"{jobname}.blg").read_text(encoding="utf-8", errors="replace") if (build / f"{jobname}.blg").exists() else ""
     warnings = [w for w in re.findall(r"^(?:LaTeX(?:\s+\w+)?|Class \w+|Package \w+) Warning:.*$", text, re.M) if "Overfull" not in w]
     bib_warns = re.findall(r"^.*(?:WARN|ERROR) - .*$", blg, re.M)
     overfull = len(re.findall(r"^Overfull \\hbox", text, re.M))
-    print(f"ok: {LATEX / 'proposal-ta.pdf'} | warnings {len(warnings)} | biber {len(bib_warns)} | overfull hbox {overfull}")
+    print(f"ok: {out_pdf} | warnings {len(warnings)} | biber {len(bib_warns)} | overfull hbox {overfull}")
     for w in warnings[:15]:
         print("  ", w)
     for w in bib_warns[:15]:

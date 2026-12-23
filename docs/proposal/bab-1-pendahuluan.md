@@ -66,6 +66,8 @@ Batasan ruang lingkup penelitian ini ditetapkan sebagai berikut:
 
 ## 1.6 Sistematika Penulisan
 
+Sistematika penulisan disusun untuk mempermudah penyusunan proposal tugas akhir ini. Adapun sistematika penulisan proposal tugas akhir ini adalah sebagai berikut:
+
 **BAB I PENDAHULUAN.** Bab ini berisi latar belakang, rumusan masalah, tujuan penelitian, manfaat penelitian, ruang lingkup penelitian, dan sistematika penulisan.
 
 **BAB II TINJAUAN PUSTAKA.** Bab ini memuat *state of the art* dan landasan teori mengenai *helpdesk* dan manajemen tiket, prioritas berdasarkan dampak dan urgensi, LLM, *prompt engineering* dan keluaran terstruktur, Gemini API, Telegram Bot API, teknologi pengembangan sistem, metode *prototype*, serta metode pengujian dan ukuran statistik yang digunakan.
