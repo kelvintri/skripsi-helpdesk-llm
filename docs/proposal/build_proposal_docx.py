@@ -6,6 +6,7 @@ replaced with content from docs/proposal/bab-*.md. Text inside [[...]] is highli
 """
 import argparse
 import copy
+from datetime import datetime, timezone
 import os
 import re
 import struct
@@ -1625,6 +1626,19 @@ def main(*, max_chapter=4, out_path=None):
         p = make_p([make_run(f"[{n}]", ref_rpr), tab] + inline_runs(entry, ref_rpr), ref_ppr)
         cursor.addnext(p)
         cursor = p
+
+    cp = d.core_properties
+    cp.author = "Kelvin Triansyah"
+    cp.last_modified_by = "Kelvin Triansyah"
+    cp.title = TITLE
+    cp.subject = "Proposal Tugas Akhir S1 Sistem Informasi ITB STIKOM Bali"
+    cp.comments = ""
+    cp.keywords = ""
+    cp.revision = 1
+    cp.created = datetime.now(timezone.utc).replace(tzinfo=None)
+    lp = cp._element.find("{http://schemas.openxmlformats.org/package/2006/metadata/core-properties}lastPrinted")
+    if lp is not None:
+        cp._element.remove(lp)
 
     settings = d.settings.element
     if settings.find(qn("w:updateFields")) is None:
